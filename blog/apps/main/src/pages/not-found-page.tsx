@@ -9,10 +9,8 @@ export function NotFoundPage() {
       <PageMain>
         <PageTitle>ページが見つかりません</PageTitle>
         <Lead>記事が移動したか、URL が間違っている可能性があります。</Lead>
-        <div>
-          <TextLink href={postListPath}>すべての記事</TextLink>
-          <TextLink href={topPath}>トップへ</TextLink>
-        </div>
+        <TextLink href={postListPath}>すべての記事</TextLink>
+        <TextLink href={topPath}>トップへ</TextLink>
       </PageMain>
     </>
   );
