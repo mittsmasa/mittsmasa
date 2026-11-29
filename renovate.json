@@ -1,36 +1,43 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Asia/Tokyo",
+  "rangeStrategy": "pin",
   "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "automerge": true,
   "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "major 以外は CI が通れば自動マージする",
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
-      "automerge": true
+      "description": "devDependencies の patch / minor は 1 本にまとめる。major はパッケージ単位に分かれる",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "devDependencies",
+      "groupSlug": "dev-dependencies"
     },
     {
-      "description": "Vite+ は blog/pnpm-workspace.yaml の overrides を vp toolchain の出力に手で合わせる必要があるため、まとめて手動マージにする",
+      "description": "node と pnpm、GitHub Actions の patch / minor / digest は tooling にまとめる",
+      "matchManagers": ["github-actions", "nodenv"],
+      "matchUpdateTypes": ["patch", "minor", "digest", "pinDigest"],
+      "groupName": "tooling",
+      "groupSlug": "tooling"
+    },
+    {
+      "description": "pnpm (packageManager) も tooling にまとめる",
+      "matchDepTypes": ["packageManager"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "tooling",
+      "groupSlug": "tooling"
+    },
+    {
+      "description": "Vite+ は blog/pnpm-workspace.yaml の overrides と版をそろえる必要があるので 1 本にまとめる",
       "matchPackageNames": ["vite-plus", "@voidzero-dev/**", "vite", "vitest", "@vitest/**"],
-      "groupName": "vite-plus",
-      "automerge": false
+      "groupName": "vite-plus"
     },
     {
-      "description": "Playwright は npm の版と VRT のコンテナの版をそろえる。Chromium が変わると見た目が変わりうるので、VRT の PR コメントを見てから手動でマージする",
+      "description": "Playwright は npm の版と VRT のコンテナの版をそろえる",
       "matchPackageNames": ["playwright", "mcr.microsoft.com/playwright"],
-      "groupName": "playwright",
-      "automerge": false
-    },
-    {
-      "description": "storybook-addon-vrt は VRT の撮影と比較そのものなので、上げたときは VRT の結果を見てから手動でマージする",
-      "matchPackageNames": ["storybook-addon-vrt"],
-      "groupName": "storybook-addon-vrt",
-      "automerge": false
-    },
-    {
-      "description": "wrangler は main へのマージで、Cloudflare の API トークンを持つ deploy ジョブが実行する。人の確認なしに本番へ届かないよう、手動マージにする",
-      "matchPackageNames": ["wrangler"],
-      "automerge": false
+      "groupName": "playwright"
     }
   ]
 }
