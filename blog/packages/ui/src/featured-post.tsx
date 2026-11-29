@@ -36,6 +36,7 @@ export function FeaturedPost({ href, date, title, excerpt, moreLabel }: Props) {
         className={css({
           margin: "none",
           textStyle: "body",
+          lineClamp: 4,
         })}
       >
         {excerpt}

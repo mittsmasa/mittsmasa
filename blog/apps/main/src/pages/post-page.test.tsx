@@ -55,16 +55,16 @@ describe("PostPage", () => {
     expect(html).not.toContain("前の記事");
   });
 
-  test("記事の頭と終わりの両方から、一覧へ戻れる", async () => {
+  test("記事の頭と終わりの両方から、すべての記事へ行ける", async () => {
     const html = await render(
       <PostPage post={post("current")} body={Promise.resolve("<p>本文です。</p>")} />,
     );
 
-    const backLinks = html.split("<a ").filter((rest) => rest.includes(">一覧にもどる</a>"));
+    const backLinks = html.split("<a ").filter((rest) => rest.includes(">すべての記事へ</a>"));
     expect(backLinks).toHaveLength(2);
     for (const link of backLinks) expect(link).toContain('href="/posts/"');
     const body = html.indexOf("<p>本文です。</p>");
-    expect(html.indexOf(">一覧にもどる</a>")).toBeLessThan(body);
-    expect(html.lastIndexOf(">一覧にもどる</a>")).toBeGreaterThan(body);
+    expect(html.indexOf(">すべての記事へ</a>")).toBeLessThan(body);
+    expect(html.lastIndexOf(">すべての記事へ</a>")).toBeGreaterThan(body);
   });
 });

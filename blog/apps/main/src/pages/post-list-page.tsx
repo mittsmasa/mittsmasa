@@ -1,8 +1,8 @@
-import { Lead, PageMain, PostRow, Section, SiteFooter } from "@blog/ui";
+import { Lead, PageMain, PageTitle, PostRow, Section, SiteFooter } from "@blog/ui";
 import { postPath } from "../paths.ts";
 import { groupByYear } from "../posts/group-by-year.ts";
 import type { PostMeta } from "../posts/index.ts";
-import { COPYRIGHT, SITE_LEAD, SITE_NAME } from "./site.ts";
+import { COPYRIGHT, SITE_NAME } from "./site.ts";
 
 type Props = {
   posts: readonly PostMeta[];
@@ -11,9 +11,9 @@ type Props = {
 export function PostListPage({ posts }: Props) {
   return (
     <>
-      <title>{`記事の一覧 | ${SITE_NAME}`}</title>
+      <title>{`すべての記事 | ${SITE_NAME}`}</title>
       <PageMain>
-        <Lead>{SITE_LEAD}</Lead>
+        <PageTitle>すべての記事</PageTitle>
         {posts.length === 0 && <Lead>まだ記事がありません</Lead>}
         {groupByYear(posts).map((group) => (
           <Section key={group.year} heading={group.year}>

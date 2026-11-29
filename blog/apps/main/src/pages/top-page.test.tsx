@@ -20,6 +20,13 @@ const posts = [
 ];
 
 describe("TopPage", () => {
+  test("サイト名を、ページの見出し h1 として 1 つだけ出す", () => {
+    const html = renderToStaticMarkup(<TopPage posts={posts} />);
+
+    expect(html.match(/<h1[^>]*>みつぶろ<\/h1>/g)).toHaveLength(1);
+    expect(html.match(/<h1/g)).toHaveLength(1);
+  });
+
   test("いちばん新しい記事を、抜粋と記事へのリンクつきで「最新」に出す", () => {
     const latest = sectionOf(renderToStaticMarkup(<TopPage posts={posts} />), "最新");
 
