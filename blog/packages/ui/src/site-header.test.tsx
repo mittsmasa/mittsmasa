@@ -24,13 +24,11 @@ describe("SiteHeader", () => {
     expect(loading).toMatch(/<p role="status"[^>]*>読み込み中…<\/p>/);
   });
 
-  test("ダークモードの切り替えボタンが、aria-pressed で今の状態を出す", () => {
+  test("ダークモードの切り替えボタンが、押すと何に切り替わるかを名前で伝える", () => {
     const light = renderToStaticMarkup(<SiteHeader {...props} />);
     const dark = renderToStaticMarkup(<SiteHeader {...props} darkMode />);
 
-    const toggle = (html: string) => html.match(/<button[^>]*aria-label="ダークモード"[^>]*>/)?.[0];
-
-    expect(toggle(light)).toContain('aria-pressed="false"');
-    expect(toggle(dark)).toContain('aria-pressed="true"');
+    expect(light).toMatch(/<button[^>]*aria-label="ダークモードに切り替え"/);
+    expect(dark).toMatch(/<button[^>]*aria-label="ライトモードに切り替え"/);
   });
 });

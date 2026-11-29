@@ -7,6 +7,13 @@ function post(slug: string, date: string) {
 }
 
 describe("PostListPage", () => {
+  test("ページの見出しを「すべての記事」にする", () => {
+    const html = renderToStaticMarkup(<PostListPage posts={[]} />);
+
+    expect(html).toMatch(/<h1[^>]*>すべての記事<\/h1>/);
+    expect(html).toContain("<title>すべての記事 | みつぶろ</title>");
+  });
+
   test("記事が 0 件なら、まだ記事が無いことを伝える", () => {
     const html = renderToStaticMarkup(<PostListPage posts={[]} />);
 

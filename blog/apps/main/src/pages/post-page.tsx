@@ -25,13 +25,13 @@ export function PostPage({ post, body, newer, older }: Props) {
           date={post.date}
           title={post.title}
           trustedHtml={html}
-          backLink={<TextLink href={postListPath}>一覧にもどる</TextLink>}
+          backLink={<TextLink href={postListPath}>すべての記事へ</TextLink>}
         />
       </main>
       <ArticleFooter>
         <AuthorNote name={AUTHOR_NAME} />
         <PostPager newer={pagerLink(newer)} older={pagerLink(older)} />
-        <TextLink href={postListPath}>一覧にもどる</TextLink>
+        <TextLink href={postListPath}>すべての記事へ</TextLink>
       </ArticleFooter>
     </>
   );

@@ -1,4 +1,13 @@
-import { FeaturedPost, Lead, PageMain, PostRow, Section, SiteFooter, TextLink } from "@blog/ui";
+import {
+  FeaturedPost,
+  Lead,
+  PageMain,
+  PageTitle,
+  PostRow,
+  Section,
+  SiteFooter,
+  TextLink,
+} from "@blog/ui";
 import { postListPath, postPath } from "../paths.ts";
 import type { PostMeta } from "../posts/index.ts";
 import { COPYRIGHT, SITE_LEAD, SITE_NAME } from "./site.ts";
@@ -16,6 +25,7 @@ export function TopPage({ posts }: Props) {
     <>
       <title>{SITE_NAME}</title>
       <PageMain>
+        <PageTitle visuallyHidden>{SITE_NAME}</PageTitle>
         <Lead>{SITE_LEAD}</Lead>
         {latest === undefined ? (
           <Lead>まだ記事がありません</Lead>

@@ -94,8 +94,7 @@ export function SiteHeader({
         </p>
         <button
           type="button"
-          aria-label="ダークモード"
-          aria-pressed={darkMode}
+          aria-label={darkMode ? "ライトモードに切り替え" : "ダークモードに切り替え"}
           onClick={() => onDarkModeChange(!darkMode)}
           className={css({
             display: "flex",

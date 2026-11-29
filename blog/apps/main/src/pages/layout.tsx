@@ -5,7 +5,7 @@ import { setDarkMode, useDarkMode } from "./dark-mode.ts";
 import { SITE_NAME } from "./site.ts";
 import { useDelayed } from "./use-delayed.ts";
 
-const PENDING_DELAY_MS = 200;
+const PENDING_TIMING = { delayMs: 200, minVisibleMs: 300 };
 
 type Props = {
   pending: boolean;
@@ -13,7 +13,7 @@ type Props = {
 };
 
 export function Layout({ pending, children }: Props) {
-  const showsPending = useDelayed(pending, PENDING_DELAY_MS);
+  const showsPending = useDelayed(pending, PENDING_TIMING);
   const darkMode = useDarkMode();
   return (
     <>

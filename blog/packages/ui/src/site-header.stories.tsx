@@ -42,7 +42,7 @@ export const DarkPc: Story = {
 
 export const ToggleDarkMode: Story = {
   play: async ({ args, canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "ダークモード" }));
+    await userEvent.click(canvas.getByRole("button", { name: "ダークモードに切り替え" }));
     await expect(args.onDarkModeChange).toHaveBeenCalledWith(true);
   },
 };
