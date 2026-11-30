@@ -30,9 +30,10 @@
       "groupSlug": "tooling"
     },
     {
-      "description": "Vite+ は blog/pnpm-workspace.yaml の overrides と版をそろえる必要があるので 1 本にまとめる",
+      "description": "Vite+ は blog/pnpm-workspace.yaml の overrides と版をそろえる必要があるので 1 本にまとめる。vite-plus-core は vite-plus の minor でも major の番号で上がるので、major も同じ PR に入れる",
       "matchPackageNames": ["vite-plus", "@voidzero-dev/**", "vite", "vitest", "@vitest/**"],
-      "groupName": "vite-plus"
+      "groupName": "vite-plus",
+      "separateMajorMinor": false
     },
     {
       "description": "Playwright は npm の版と VRT のコンテナの版をそろえる",
