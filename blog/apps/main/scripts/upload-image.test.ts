@@ -37,24 +37,32 @@ describe("assertSlug", () => {
 describe("insertImageLine", () => {
   const IMAGE = "![](/images/a-b/2cf24dba5fb0.png)";
 
-  test("カーソル行が空行なら、その行を画像に置き換えて行数は変えない", () => {
-    expect(insertImageLine("a\n\nb\n", 2, IMAGE)).toBe(`a\n${IMAGE}\nb\n`);
+  test("段落の間の空行で実行すると、空行を画像に置き換え、前後の段落とは空行で離す", () => {
+    expect(insertImageLine("a\n\nb\n", 2, IMAGE)).toBe(`a\n\n${IMAGE}\n\nb\n`);
+  });
+
+  test("前後がすでに空行なら、空行を増やさない", () => {
+    expect(insertImageLine("a\n\n\n\nb\n", 3, IMAGE)).toBe(`a\n\n${IMAGE}\n\nb\n`);
   });
 
   test("row は 1 始まりで、1 行目が空行なら 1 行目を置き換える", () => {
-    expect(insertImageLine("\nb\n", 1, IMAGE)).toBe(`${IMAGE}\nb\n`);
+    expect(insertImageLine("\nb\n", 1, IMAGE)).toBe(`${IMAGE}\n\nb\n`);
   });
 
-  test("カーソル行に文字があれば、次の行に画像を足す", () => {
-    expect(insertImageLine("a\n\nb\n", 1, IMAGE)).toBe(`a\n${IMAGE}\n\nb\n`);
+  test("カーソル行に文字があれば、空行を挟んで次の行に画像を足す", () => {
+    expect(insertImageLine("a\nb\n", 1, IMAGE)).toBe(`a\n\n${IMAGE}\n\nb\n`);
   });
 
-  test("row がファイルの行数を越えたら末尾に足す", () => {
-    expect(insertImageLine("a\n", 5, IMAGE)).toBe(`a\n${IMAGE}\n`);
+  test("row がファイルの行数を越えたら、空行を挟んで末尾に足す", () => {
+    expect(insertImageLine("a\n", 5, IMAGE)).toBe(`a\n\n${IMAGE}\n`);
+  });
+
+  test("空のファイルには画像の行だけを入れる", () => {
+    expect(insertImageLine("", 1, IMAGE)).toBe(IMAGE);
   });
 
   test("末尾に改行が無いファイルには、改行を足さない", () => {
-    expect(insertImageLine("a", 1, IMAGE)).toBe(`a\n${IMAGE}`);
+    expect(insertImageLine("a", 1, IMAGE)).toBe(`a\n\n${IMAGE}`);
   });
 });
 

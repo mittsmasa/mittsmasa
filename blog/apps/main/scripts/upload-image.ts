@@ -49,12 +49,20 @@ export function insertImageLine(text: string, row: number, markdown: string): st
   const endsWithNewline = text.endsWith("\n");
   const lines = (endsWithNewline ? text.slice(0, -1) : text).split("\n");
   const index = row - 1;
-  if (lines[index]?.trim() === "") {
-    lines[index] = markdown;
-  } else {
-    lines.splice(Math.min(index + 1, lines.length), 0, markdown);
-  }
-  return lines.join("\n") + (endsWithNewline ? "\n" : "");
+  const replacesBlankLine = lines[index]?.trim() === "";
+  const at = replacesBlankLine ? index : Math.min(index + 1, lines.length);
+  const before = lines.slice(0, at);
+  const after = lines.slice(replacesBlankLine ? at + 1 : at);
+  const block = [
+    ...(hasText(before.at(-1)) ? [""] : []),
+    markdown,
+    ...(hasText(after[0]) ? [""] : []),
+  ];
+  return [...before, ...block, ...after].join("\n") + (endsWithNewline ? "\n" : "");
+}
+
+function hasText(line: string | undefined): boolean {
+  return line !== undefined && line.trim() !== "";
 }
 
 export function assertSlug(slug: string): void {
