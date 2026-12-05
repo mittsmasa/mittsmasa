@@ -52,11 +52,11 @@
     "@fontsource/zen-kaku-gothic-new": "^5.3.1"
   },
   "devDependencies": {
-    "@pandacss/dev": "2.5.0",
-    "@pandacss/preset-base": "2.5.0",
-    "@pandacss/vite": "2.5.0",
-    "@storybook/addon-vitest": "10.6.7",
-    "@storybook/react-vite": "10.6.7",
+    "@pandacss/dev": "2.6.0",
+    "@pandacss/preset-base": "2.6.0",
+    "@pandacss/vite": "2.6.0",
+    "@storybook/addon-vitest": "10.6.9",
+    "@storybook/react-vite": "10.6.9",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
@@ -64,7 +64,7 @@
     "playwright": "1.65.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "storybook": "10.6.7",
+    "storybook": "10.6.9",
     "storybook-addon-vrt": "0.4.2"
   },
   "peerDependencies": {
