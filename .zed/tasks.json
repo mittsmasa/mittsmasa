@@ -10,13 +10,18 @@
       "--",
       "node",
       "apps/main/scripts/upload-image.ts",
-      "$ZED_STEM"
+      "$ZED_STEM",
+      "--into",
+      "$ZED_FILE",
+      "--row",
+      "$ZED_ROW"
     ],
     "cwd": "$ZED_WORKTREE_ROOT/blog",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "no_focus",
-    "hide": "on_success"
+    "hide": "on_success",
+    "save": "current"
   },
   {
     "label": "ブログ: 記事をプレビュー",

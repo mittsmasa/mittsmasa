@@ -1,9 +1,10 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 
 export const BUCKET_NAME = "mittsmasa-blog-images";
 export const CACHE_CONTROL = "public, max-age=31536000, immutable";
@@ -23,6 +24,38 @@ export type ImageUpload = {
   contentType: string;
   markdown: string;
 };
+
+export type InsertTarget = {
+  path: string;
+  row: number;
+};
+
+const ROW_FORMAT = /^[1-9][0-9]*$/;
+
+export function toInsertTarget(into?: string, row?: string): InsertTarget | undefined {
+  if (into === undefined && row === undefined) {
+    return undefined;
+  }
+  if (into === undefined || row === undefined) {
+    throw new Error("--into と --row は両方そろえて渡してください");
+  }
+  if (!ROW_FORMAT.test(row)) {
+    throw new Error(`--row は 1 以上の整数で渡してください: ${row}`);
+  }
+  return { path: into, row: Number(row) };
+}
+
+export function insertImageLine(text: string, row: number, markdown: string): string {
+  const endsWithNewline = text.endsWith("\n");
+  const lines = (endsWithNewline ? text.slice(0, -1) : text).split("\n");
+  const index = row - 1;
+  if (lines[index]?.trim() === "") {
+    lines[index] = markdown;
+  } else {
+    lines.splice(Math.min(index + 1, lines.length), 0, markdown);
+  }
+  return lines.join("\n") + (endsWithNewline ? "\n" : "");
+}
 
 export function assertSlug(slug: string): void {
   if (!SLUG_FORMAT.test(slug)) {
@@ -95,8 +128,16 @@ async function readClipboardImage(workDir: string): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  const [slug = "", file] = process.argv.slice(2);
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { into: { type: "string" }, row: { type: "string" } },
+  });
+  const [slug = "", file] = positionals;
   assertSlug(slug);
+  const target = toInsertTarget(values.into, values.row);
+  if (target && !(await isFile(target.path))) {
+    throw new Error(`--into のファイルがありません: ${target.path}`);
+  }
 
   const workDir = await mkdtemp(join(tmpdir(), "upload-image-"));
   try {
@@ -118,7 +159,12 @@ async function main(): Promise<void> {
       "--remote",
     ]);
 
-    await run("pbcopy", [], image.markdown);
+    if (target) {
+      const text = await readFile(target.path, "utf8");
+      await writeFile(target.path, insertImageLine(text, target.row, image.markdown));
+    } else {
+      await run("pbcopy", [], image.markdown);
+    }
     console.log(image.markdown);
   } finally {
     await rm(workDir, { recursive: true, force: true });
