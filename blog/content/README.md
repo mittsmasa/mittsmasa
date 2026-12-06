@@ -40,11 +40,11 @@ Zed はリポジトリのルートを開いておきます。タスクは、ル�
 ### Zed から上げる
 
 1. Finder で画像ファイルをコピーするか、スクリーンショットをクリップボードに撮ります（`cmd-ctrl-shift-4`）
-2. 記事の Markdown を開いたまま、タスク「ブログ: 画像をアップロード」を実行します
-3. `![](/images/<slug>/<hash>.png)` がクリップボードに入るので、本文に貼ります
+2. 記事の Markdown で、画像を置きたい行にカーソルを置いて `cmd-shift-v` を押します。キーの設定は「初回の準備」の 5 を見てください
+3. 記事を保存してから画像を上げ、`![](/images/<slug>/<hash>.png)` をカーソル行に入れます。カーソル行が空行ならその行に、文字があれば次の行に入ります。前後の段落とは空行で離します
 4. `![]` の中に alt（画像の説明）を書きます
 
-タスクは開いているファイル名を slug として使います。記事の Markdown を開いた状態で実行してください。
+タスク「ブログ: 画像をアップロード」は、開いているファイル名を slug として使います。上げ終わるまでの数秒は、記事を編集しないでください。Zed の表示と、ファイルへの書き込みがぶつかります。失敗したときはターミナルにエラーが残ります。
 
 ### ターミナルから上げる
 
@@ -78,13 +78,13 @@ fnox -P blog-images --no-defaults exec -- node apps/main/scripts/upload-image.ts
 
 3. 以前に `wrangler login` していたら、手元の OAuth トークンを消します: `cd blog/apps/main && vp exec wrangler logout`
 4. バケットを作ります: `cd blog/apps/main && fnox -P blog-images --no-defaults exec -- vp exec wrangler r2 bucket create mittsmasa-blog-images`
-5. Zed のキーにタスクを割り当てます。`~/.config/zed/keymap.json` に足します
+5. Zed のキーにタスクを割り当てます。`~/.config/zed/keymap.json` に足します。Markdown を開いているときだけ効きます
 
 ```json
 {
-  "context": "Workspace",
+  "context": "Editor && extension == md",
   "bindings": {
-    "cmd-alt-i": ["task::Spawn", { "task_name": "ブログ: 画像をアップロード" }]
+    "cmd-shift-v": ["task::Spawn", { "task_name": "ブログ: 画像をアップロード" }]
   }
 }
 ```
