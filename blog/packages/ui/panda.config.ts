@@ -91,10 +91,6 @@ export default defineConfig({
           bottom: { value: { base: "40px", md: "56px" } },
           gap: { value: { base: "32px", md: "40px" } },
         },
-        author: {
-          top: { value: { base: "20px", md: "24px" } },
-          gap: { value: "6px" },
-        },
         featured: {
           top: { value: { base: "20px", md: "24px" } },
           titleTop: { value: { base: "6px", md: "8px" } },
@@ -183,7 +179,6 @@ export default defineConfig({
         },
       },
       subTitle: { value: { fontSize: "15px", lineHeight: 1.6 } },
-      authorName: { value: { fontSize: "15px", lineHeight: 1.6, fontWeight: 500 } },
       siteName: { value: { fontSize: "15px", fontWeight: 500, letterSpacing: "0.04em" } },
       sectionHeading: {
         value: { fontSize: "13px", lineHeight: 1.5385, fontWeight: 500, letterSpacing: "0.08em" },
