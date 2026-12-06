@@ -1,6 +1,5 @@
 export { Article } from "./article.tsx";
 export { ArticleFooter } from "./article-footer.tsx";
-export { AuthorNote } from "./author-note.tsx";
 export { FeaturedPost } from "./featured-post.tsx";
 export { Lead } from "./lead.tsx";
 export { PageMain } from "./page-main.tsx";

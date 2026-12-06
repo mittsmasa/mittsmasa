@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArticleFooter } from "./article-footer.tsx";
-import { AuthorNote } from "./author-note.tsx";
 import { PostPager } from "./post-pager.tsx";
 import { TextLink } from "./text-link.tsx";
 
@@ -9,7 +8,6 @@ const meta = {
   args: {
     children: (
       <>
-        <AuthorNote name="mittsmasa" />
         <PostPager
           newer={{ href: "/posts/newer/", title: "View Transition で遷移をつなぐ" }}
           older={{ href: "/posts/older/", title: "自作ルーターの小さな作り" }}

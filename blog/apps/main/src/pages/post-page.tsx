@@ -1,8 +1,8 @@
-import { Article, ArticleFooter, AuthorNote, PostPager, TextLink } from "@blog/ui";
+import { Article, ArticleFooter, PostPager, TextLink } from "@blog/ui";
 import { use } from "react";
 import { postListPath, postPath } from "../paths.ts";
 import type { PostMeta } from "../posts/index.ts";
-import { AUTHOR_NAME, SITE_NAME } from "./site.ts";
+import { SITE_NAME } from "./site.ts";
 
 type Props = {
   post: PostMeta;
@@ -29,7 +29,6 @@ export function PostPage({ post, body, newer, older }: Props) {
         />
       </main>
       <ArticleFooter>
-        <AuthorNote name={AUTHOR_NAME} />
         <PostPager newer={pagerLink(newer)} older={pagerLink(older)} />
         <TextLink href={postListPath}>すべての記事へ</TextLink>
       </ArticleFooter>
