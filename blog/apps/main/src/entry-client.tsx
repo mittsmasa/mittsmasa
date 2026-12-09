@@ -1,3 +1,4 @@
+import { createAnalytics, trackPageViews } from "@blog/analytics/client";
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "@blog/ui/styles.css";
@@ -18,4 +19,8 @@ if (root.firstElementChild) {
   hydrateRoot(root, app);
 } else {
   createRoot(root).render(app);
+}
+
+if (import.meta.env.PROD) {
+  trackPageViews(createAnalytics());
 }

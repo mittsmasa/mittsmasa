@@ -1,3 +1,4 @@
+import type { D1Database, D1Statement } from "@blog/analytics/server";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import worker, {
   serveImage,
@@ -64,6 +65,25 @@ const assets = {
 };
 
 const executionContext = { waitUntil: () => {} };
+
+function analyticsDb(): D1Database & { boundValues: unknown[][] } {
+  const boundValues: unknown[][] = [];
+  return {
+    boundValues,
+    prepare() {
+      const statement: D1Statement = {
+        bind(...values) {
+          boundValues.push(values);
+          return statement;
+        },
+      };
+      return statement;
+    },
+    async batch() {
+      return [];
+    },
+  };
+}
 
 describe("serveImage", () => {
   test("/images/ を外したパスをキーとして引き、保存時のヘッダと ETag を付けて返す", async () => {
@@ -145,7 +165,11 @@ describe("worker.fetch", () => {
 
   test("/images/ 以下は R2 から返す", async () => {
     vi.stubGlobal("caches", { open: async () => memoryCache() });
-    const env = { IMAGES: bucketWith({ "a-b/0123456789ab.png": "png-bytes" }), ASSETS: assets };
+    const env = {
+      IMAGES: bucketWith({ "a-b/0123456789ab.png": "png-bytes" }),
+      ASSETS: assets,
+      ANALYTICS_DB: analyticsDb(),
+    };
 
     const response = await worker.fetch(
       new Request("https://blog.example/images/a-b/0123456789ab.png"),
@@ -157,7 +181,7 @@ describe("worker.fetch", () => {
   });
 
   test("/images/ 以外は静的アセットに任せる", async () => {
-    const env = { IMAGES: bucketWith({}), ASSETS: assets };
+    const env = { IMAGES: bucketWith({}), ASSETS: assets, ANALYTICS_DB: analyticsDb() };
 
     const response = await worker.fetch(
       new Request("https://blog.example/posts/hello-world/"),
@@ -166,5 +190,22 @@ describe("worker.fetch", () => {
     );
 
     expect(await response.text()).toBe("asset:/posts/hello-world/");
+  });
+
+  test("/api/events への POST はイベントを D1 に入れて 204 を返す", async () => {
+    const db = analyticsDb();
+    const env = { IMAGES: bucketWith({}), ASSETS: assets, ANALYTICS_DB: db };
+    const body = JSON.stringify({
+      events: [{ id: "e1", name: "page_view", occurredAt: "2026-12-09T00:00:00.000Z", path: "/" }],
+    });
+
+    const response = await worker.fetch(
+      new Request("https://blog.example/api/events", { method: "POST", body }),
+      env,
+      executionContext,
+    );
+
+    expect(response.status).toBe(204);
+    expect(db.boundValues.map((values) => values[0])).toEqual(["e1"]);
   });
 });
