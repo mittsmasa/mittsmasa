@@ -48,8 +48,8 @@
     "storybook": "storybook dev -p 6006"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.3.0",
-    "@fontsource/zen-kaku-gothic-new": "^5.3.1"
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/zen-kaku-gothic-new": "5.3.1"
   },
   "devDependencies": {
     "@pandacss/dev": "catalog:",
@@ -68,7 +68,7 @@
     "storybook-addon-vrt": "0.4.2"
   },
   "peerDependencies": {
-    "@pandacss/dev": "^2.0.0",
-    "react": "^19.3.1"
+    "@pandacss/dev": "2.6.0",
+    "react": "19.3.1"
   }
 }
