@@ -18,8 +18,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "REPLACE_WITH_EXISTING_D1_DATABASE_NAME",
-      "database_id": "REPLACE_WITH_EXISTING_D1_DATABASE_ID",
+      "database_name": "mittsmasa-blog",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
     },
   ],
 }
