@@ -9,8 +9,8 @@
   "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "devDependencies の patch / minor は 1 本にまとめる。major はパッケージ単位に分かれる",
-      "matchDepTypes": ["devDependencies"],
+      "description": "devDependencies と pnpm catalog の patch / minor は 1 本にまとめる。major はパッケージ単位に分かれる",
+      "matchDepTypes": ["devDependencies", "pnpm.catalog.default"],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "devDependencies",
       "groupSlug": "dev-dependencies"
