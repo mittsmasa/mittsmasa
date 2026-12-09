@@ -57,15 +57,15 @@
     "@pandacss/vite": "2.6.0",
     "@storybook/addon-vitest": "10.6.10",
     "@storybook/react-vite": "10.6.10",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "@vitest/browser-playwright": "5.1.0",
     "playwright": "1.65.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "storybook": "10.6.10",
-    "storybook-addon-vrt": "0.4.2"
+    "storybook-addon-vrt": "0.5.0"
   },
   "peerDependencies": {
     "@pandacss/dev": "2.6.0",
