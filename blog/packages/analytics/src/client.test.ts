@@ -86,6 +86,17 @@ describe("createAnalytics", () => {
     expect(events()[0]).toMatchObject({ anonymousId: "known-anon", sessionId: "known-session" });
   });
 
+  test("匿名 ID の Cookie が既にあれば付け直さず、セッション Cookie だけを延ばす", () => {
+    const { analytics, cookies } = setup({
+      cookies: { analytics_anonymous_id: "known-anon", analytics_session_id: "known-session" },
+    });
+
+    analytics.track("click");
+
+    expect(cookies.maxAges.has("analytics_anonymous_id")).toBe(false);
+    expect(cookies.maxAges.get("analytics_session_id")).toBe(30 * 60);
+  });
+
   test("送るたびにセッション Cookie の期限を 30 分に延ばし、匿名 ID は 400 日にする", () => {
     const { analytics, cookies } = setup();
 

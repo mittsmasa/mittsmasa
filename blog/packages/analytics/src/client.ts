@@ -1,4 +1,4 @@
-import { parseCookies } from "./cookie.ts";
+import { parseCookies, serializeCookie } from "./cookie.ts";
 import {
   ANONYMOUS_ID_COOKIE,
   ANONYMOUS_ID_MAX_AGE_SECONDS,
@@ -47,8 +47,7 @@ function documentCookies(): CookieJar {
   return {
     get: (name) => parseCookies(document.cookie).get(name),
     set: (name, value, maxAgeSeconds) => {
-      const secure = location.protocol === "https:" ? "; Secure" : "";
-      document.cookie = `${name}=${encodeURIComponent(value)}; Max-Age=${maxAgeSeconds}; Path=/; SameSite=Lax${secure}`;
+      document.cookie = serializeCookie(name, value, maxAgeSeconds, location.protocol === "https:");
     },
   };
 }
@@ -82,9 +81,17 @@ export function createAnalytics(options: ClientOptions = {}): Analytics {
   let referrer = withoutQuery(page.referrer());
   let currentUrl: string | null = null;
 
-  function keepId(name: string, maxAgeSeconds: number): string {
-    const id = cookies.get(name) ?? randomId();
-    cookies.set(name, id, maxAgeSeconds);
+  function anonymousId(): string {
+    const existing = cookies.get(ANONYMOUS_ID_COOKIE);
+    if (existing !== undefined) return existing;
+    const id = randomId();
+    cookies.set(ANONYMOUS_ID_COOKIE, id, ANONYMOUS_ID_MAX_AGE_SECONDS);
+    return id;
+  }
+
+  function extendSession(): string {
+    const id = cookies.get(SESSION_ID_COOKIE) ?? randomId();
+    cookies.set(SESSION_ID_COOKIE, id, SESSION_TIMEOUT_SECONDS);
     return id;
   }
 
@@ -93,9 +100,9 @@ export function createAnalytics(options: ClientOptions = {}): Analytics {
       id: randomId(),
       name,
       occurredAt: now().toISOString(),
-      anonymousId: keepId(ANONYMOUS_ID_COOKIE, ANONYMOUS_ID_MAX_AGE_SECONDS),
+      anonymousId: anonymousId(),
       userId,
-      sessionId: keepId(SESSION_ID_COOKIE, SESSION_TIMEOUT_SECONDS),
+      sessionId: extendSession(),
       path: pathOf(page.url()),
       referrer,
       properties,

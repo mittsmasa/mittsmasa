@@ -1,10 +1,12 @@
-import { parseCookies } from "./cookie.ts";
+import { parseCookies, serializeCookie } from "./cookie.ts";
 import {
   ANONYMOUS_ID_COOKIE,
+  ANONYMOUS_ID_MAX_AGE_SECONDS,
   type EventInput,
   type EventSource,
   type Properties,
   SESSION_ID_COOKIE,
+  SESSION_TIMEOUT_SECONDS,
   type StoredEvent,
 } from "./event.ts";
 import { withoutQuery } from "./url.ts";
@@ -29,6 +31,15 @@ export type D1Database = {
 export type Clock = {
   now?: () => Date;
   randomId?: () => string;
+};
+
+export type RateLimiter = {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+};
+
+export type CollectOptions = {
+  now?: () => Date;
+  limiter?: RateLimiter;
 };
 
 const MAX_BODY_LENGTH = 32 * 1024;
@@ -108,10 +119,57 @@ function parseJson(text: string): unknown {
   }
 }
 
+async function readBody(request: Request, maxBytes: number): Promise<string | undefined> {
+  const declaredLength = Number(request.headers.get("content-length"));
+  if (declaredLength > maxBytes) return undefined;
+  if (request.body === null) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return undefined;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
+async function isRateLimited(request: Request, limiter: RateLimiter | undefined): Promise<boolean> {
+  if (!limiter) return false;
+  const key = request.headers.get("cf-connecting-ip") ?? "unknown";
+  const { success } = await limiter.limit({ key });
+  return !success;
+}
+
+function identityCookies(request: Request, events: EventInput[]): Headers {
+  const headers = new Headers();
+  const last = events.at(-1);
+  const secure = new URL(request.url).protocol === "https:";
+  if (last?.anonymousId) {
+    headers.append(
+      "set-cookie",
+      serializeCookie(ANONYMOUS_ID_COOKIE, last.anonymousId, ANONYMOUS_ID_MAX_AGE_SECONDS, secure),
+    );
+  }
+  if (last?.sessionId) {
+    headers.append(
+      "set-cookie",
+      serializeCookie(SESSION_ID_COOKIE, last.sessionId, SESSION_TIMEOUT_SECONDS, secure),
+    );
+  }
+  return headers;
+}
+
 export async function collectEvents(
   request: Request,
   store: EventStore,
-  clock: Clock = {},
+  options: CollectOptions = {},
 ): Promise<Response> {
   if (request.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405, headers: { allow: "POST" } });
@@ -119,19 +177,28 @@ export async function collectEvents(
   if (!isSameOrigin(request)) {
     return new Response("Forbidden", { status: 403 });
   }
-  const text = await request.text();
-  if (text.length > MAX_BODY_LENGTH) {
+  if (await isRateLimited(request, options.limiter)) {
+    return new Response("Too Many Requests", { status: 429 });
+  }
+  const text = await readBody(request, MAX_BODY_LENGTH);
+  if (text === undefined) {
     return new Response("Payload Too Large", { status: 413 });
   }
   const events = parseEventBatch(parseJson(text));
   if (!events) {
     return new Response("Bad Request", { status: 400 });
   }
-  if (!isBot(request)) {
-    const receivedAt = (clock.now ?? (() => new Date()))();
-    await store.insert(events.map((event) => stored(event, "client", request, receivedAt)));
+  if (isBot(request)) {
+    return new Response(null, { status: 204 });
   }
-  return new Response(null, { status: 204 });
+  const receivedAt = (options.now ?? (() => new Date()))();
+  try {
+    await store.insert(events.map((event) => stored(event, "client", request, receivedAt)));
+  } catch (error) {
+    console.error("analytics: failed to store events", error);
+    return new Response("Service Unavailable", { status: 503 });
+  }
+  return new Response(null, { status: 204, headers: identityCookies(request, events) });
 }
 
 export type ServerTracker = {

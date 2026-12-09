@@ -10,6 +10,16 @@ export function parseCookies(header: string): Map<string, string> {
   return cookies;
 }
 
+export function serializeCookie(
+  name: string,
+  value: string,
+  maxAgeSeconds: number,
+  secure: boolean,
+): string {
+  const secureAttribute = secure ? "; Secure" : "";
+  return `${name}=${encodeURIComponent(value)}; Max-Age=${maxAgeSeconds}; Path=/; SameSite=Lax${secureAttribute}`;
+}
+
 function decodeCookieValue(value: string): string {
   try {
     return decodeURIComponent(value);

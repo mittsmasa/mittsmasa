@@ -1,4 +1,4 @@
-import type { D1Database, D1Statement } from "@blog/analytics/server";
+import type { D1Database, D1Statement, RateLimiter } from "@blog/analytics/server";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import worker, {
   serveImage,
@@ -85,6 +85,10 @@ function analyticsDb(): D1Database & { boundValues: unknown[][] } {
   };
 }
 
+function rateLimiter(success: boolean): RateLimiter {
+  return { limit: async () => ({ success }) };
+}
+
 describe("serveImage", () => {
   test("/images/ を外したパスをキーとして引き、保存時のヘッダと ETag を付けて返す", async () => {
     const bucket = bucketWith({ "a-b/0123456789ab.png": "png-bytes" });
@@ -169,6 +173,7 @@ describe("worker.fetch", () => {
       IMAGES: bucketWith({ "a-b/0123456789ab.png": "png-bytes" }),
       ASSETS: assets,
       DB: analyticsDb(),
+      EVENTS_RATE_LIMITER: rateLimiter(true),
     };
 
     const response = await worker.fetch(
@@ -181,7 +186,12 @@ describe("worker.fetch", () => {
   });
 
   test("/images/ 以外は静的アセットに任せる", async () => {
-    const env = { IMAGES: bucketWith({}), ASSETS: assets, DB: analyticsDb() };
+    const env = {
+      IMAGES: bucketWith({}),
+      ASSETS: assets,
+      DB: analyticsDb(),
+      EVENTS_RATE_LIMITER: rateLimiter(true),
+    };
 
     const response = await worker.fetch(
       new Request("https://blog.example/posts/hello-world/"),
@@ -194,7 +204,12 @@ describe("worker.fetch", () => {
 
   test("/api/events への POST はイベントを D1 に入れて 204 を返す", async () => {
     const db = analyticsDb();
-    const env = { IMAGES: bucketWith({}), ASSETS: assets, DB: db };
+    const env = {
+      IMAGES: bucketWith({}),
+      ASSETS: assets,
+      DB: db,
+      EVENTS_RATE_LIMITER: rateLimiter(true),
+    };
     const body = JSON.stringify({
       events: [{ id: "e1", name: "page_view", occurredAt: "2026-12-09T00:00:00.000Z", path: "/" }],
     });
@@ -207,5 +222,27 @@ describe("worker.fetch", () => {
 
     expect(response.status).toBe(204);
     expect(db.boundValues.map((values) => values[0])).toEqual(["e1"]);
+  });
+
+  test("/api/events への POST は、回数制限を超えると D1 に入れず 429 を返す", async () => {
+    const db = analyticsDb();
+    const env = {
+      IMAGES: bucketWith({}),
+      ASSETS: assets,
+      DB: db,
+      EVENTS_RATE_LIMITER: rateLimiter(false),
+    };
+    const body = JSON.stringify({
+      events: [{ id: "e1", name: "page_view", occurredAt: "2026-12-09T00:00:00.000Z", path: "/" }],
+    });
+
+    const response = await worker.fetch(
+      new Request("https://blog.example/api/events", { method: "POST", body }),
+      env,
+      executionContext,
+    );
+
+    expect(response.status).toBe(429);
+    expect(db.boundValues).toEqual([]);
   });
 });

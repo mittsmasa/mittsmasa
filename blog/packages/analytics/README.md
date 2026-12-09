@@ -8,7 +8,7 @@ GA4 や Segment、Umami と同じ語彙だけを使います。
 
 - event: 起きたこと 1 件。`name` と `properties` を持つ
 - `page_view`: ページを見たことを表す event の名前
-- `anonymous_id`: ブラウザごとの ID。Cookie `analytics_anonymous_id` に 400 日置く
+- `anonymous_id`: ブラウザごとの ID。Cookie `analytics_anonymous_id` に 400 日置く。ブラウザは無いときだけ作り、期限はサーバーが `Set-Cookie` で延ばす
 - `session_id`: 30 分操作が無ければ切れる ID。Cookie `analytics_session_id` に置き、送るたびに 30 分延ばす
 - `user_id`: ログインしているときだけ、アプリが渡す ID
 - `source`: `client`（ブラウザから届いた）か `server`（サーバーで記録した）か
@@ -35,12 +35,20 @@ import { collectEvents, createServerTracker, d1Store } from "@blog/analytics/ser
 
 const store = d1Store(env.DB);
 
-if (pathname === "/api/events") return collectEvents(request, store);
+if (pathname === "/api/events") {
+  return collectEvents(request, store, { limiter: env.EVENTS_RATE_LIMITER });
+}
 
 await createServerTracker(request, store).track("comment_post", { length: 120 }, { userId });
 ```
 
 `collectEvents` は同じオリジンからの送信だけを受け、受信時刻・User-Agent・国（`request.cf.country`）を足して保存します。IP アドレスは保存しません。名前とプロパティのキーは snake_case、プロパティは 25 個まで、値は文字列・数・真偽値・null です。ボットらしい User-Agent からの送信は捨てます。
+
+`limiter` には、`limit({ key })` が `{ success }` を返すもの（Cloudflare の Rate Limiting バインディング）を渡します。キーは `cf-connecting-ip` です。制限を超えた送信は保存せず 429 を返します。`limiter` を省くと回数を数えません。
+
+保存できたときは、応答の `Set-Cookie` で `analytics_anonymous_id` と `analytics_session_id` を付け直します。Safari は JavaScript で書いた Cookie の期限を 7 日に縮めるので、匿名 ID の期限はサーバーから延ばします。
+
+本文は 32 KiB までです。超えたら、読み終える前に 413 を返します。保存に失敗したら、エラーを `console.error` で出して 503 を返します。
 
 保存先を D1 以外にしたいときは、`insert(events)` を持つ `EventStore` を自分で書きます。
 
