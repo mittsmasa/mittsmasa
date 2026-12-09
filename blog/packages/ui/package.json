@@ -65,7 +65,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "storybook": "10.6.10",
-    "storybook-addon-vrt": "0.4.2"
+    "storybook-addon-vrt": "0.5.0"
   },
   "peerDependencies": {
     "@pandacss/dev": "2.6.0",

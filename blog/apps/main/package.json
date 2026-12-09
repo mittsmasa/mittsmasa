@@ -15,11 +15,11 @@
   "devDependencies": {
     "@pandacss/dev": "catalog:",
     "@pandacss/vite": "catalog:",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "marked": "18.2.0",
-    "wrangler": "4.162.0"
+    "marked": "18.4.0",
+    "wrangler": "4.170.0"
   }
 }
