@@ -22,7 +22,10 @@ function fakePage(initialUrl: string, referrer = "") {
     referrer: () => referrer,
     title: () => `title of ${new URL(url).pathname}`,
   };
-  return { page, go: (next: string) => (url = next) };
+  const go = (next: string) => {
+    url = next;
+  };
+  return { page, go };
 }
 
 function setup(options: { cookies?: Record<string, string>; referrer?: string } = {}) {

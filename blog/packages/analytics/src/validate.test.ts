@@ -13,6 +13,8 @@ const valid = {
   properties: { title: "hello", count: 1, done: true, note: null },
 };
 
+const tooManyProperties = Object.fromEntries(Array.from({ length: 26 }, (_, i) => [`p${i}`, i]));
+
 describe("parseEventInput", () => {
   test("形の合うイベントをそのまま受け取る", () => {
     expect(parseEventInput(valid)).toEqual(valid);
@@ -42,10 +44,7 @@ describe("parseEventInput", () => {
     ["プロパティの値がオブジェクト", { ...valid, properties: { nested: { a: 1 } } }],
     ["プロパティの値が有限でない数", { ...valid, properties: { ratio: Number.POSITIVE_INFINITY } }],
     ["プロパティのキーが snake_case でない", { ...valid, properties: { "Page Title": "x" } }],
-    [
-      "プロパティが 25 個を超える",
-      { ...valid, properties: Object.fromEntries(Array.from({ length: 26 }, (_, i) => [`p${i}`, i])) },
-    ],
+    ["プロパティが 25 個を超える", { ...valid, properties: tooManyProperties }],
     ["ID が空", { ...valid, id: "" }],
   ])("%s ものは受け取らない", (_, input) => {
     expect(parseEventInput(input)).toBeUndefined();
