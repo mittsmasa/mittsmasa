@@ -180,7 +180,7 @@ importers:
   .:
     devDependencies:
       vite-plus:
-        specifier: ^1.6.0
+        specifier: 1.6.0
         version: 1.6.0(@types/node@26.6.6)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(esbuild@0.28.2)(playwright@1.65.1)(typescript@7.0.2)
 
   apps/main:
