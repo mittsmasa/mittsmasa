@@ -55,8 +55,8 @@
     "@pandacss/dev": "catalog:",
     "@pandacss/preset-base": "catalog:",
     "@pandacss/vite": "catalog:",
-    "@storybook/addon-vitest": "10.6.10",
-    "@storybook/react-vite": "10.6.10",
+    "@storybook/addon-vitest": "11.0.1",
+    "@storybook/react-vite": "11.0.1",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
@@ -64,7 +64,7 @@
     "playwright": "1.65.2",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "storybook": "10.6.10",
+    "storybook": "11.0.1",
     "storybook-addon-vrt": "0.5.0"
   },
   "peerDependencies": {
