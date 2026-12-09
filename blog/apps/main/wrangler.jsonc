@@ -17,10 +17,9 @@
   ],
   "d1_databases": [
     {
-      "binding": "ANALYTICS_DB",
-      "database_name": "mittsmasa-analytics",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
-      "migrations_dir": "../../packages/analytics/migrations",
+      "binding": "DB",
+      "database_name": "REPLACE_WITH_EXISTING_D1_DATABASE_NAME",
+      "database_id": "REPLACE_WITH_EXISTING_D1_DATABASE_ID",
     },
   ],
 }

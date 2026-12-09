@@ -34,7 +34,7 @@ export type Clock = {
 const MAX_BODY_LENGTH = 32 * 1024;
 const BOT_PATTERN = /bot|crawl|spider|slurp|headless|lighthouse/i;
 
-const INSERT_EVENT = `INSERT OR IGNORE INTO events (
+const INSERT_EVENT = `INSERT OR IGNORE INTO analytics_events (
   id, name, source, occurred_at, received_at, anonymous_id, user_id, session_id,
   path, referrer, user_agent, country, properties
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;

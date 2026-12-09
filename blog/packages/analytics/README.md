@@ -1,6 +1,6 @@
 # @blog/analytics
 
-ブラウザとサーバーの両方で起きたことを、同じ形の行として自分の DB（いまは Cloudflare D1）に貯める小さな仕組みです。外部の解析サービスには何も送りません。集計と可視化は SQL や好きなツールに任せます。
+ブラウザとサーバーの両方で起きたことを、同じ形の行として、アプリが既に使っている DB（いまは Cloudflare D1）のテーブル 1 枚に貯める小さな仕組みです。専用の DB は作りません。外部の解析サービスには何も送りません。集計と可視化は SQL や好きなツールに任せます。
 
 ## 使う言葉
 
@@ -33,7 +33,7 @@ analytics.setUserId("user-1");
 ```ts
 import { collectEvents, createServerTracker, d1Store } from "@blog/analytics/server";
 
-const store = d1Store(env.ANALYTICS_DB);
+const store = d1Store(env.DB);
 
 if (pathname === "/api/events") return collectEvents(request, store);
 
@@ -46,7 +46,31 @@ await createServerTracker(request, store).track("comment_post", { length: 120 },
 
 ## テーブル
 
-`migrations/0001_create_events.sql` の `events` 1 枚だけです。`properties` は JSON 文字列です。
+アプリの DB に `analytics_events` を 1 枚足します。ほかのテーブルとぶつからないよう `analytics_` を付けています。`properties` は JSON 文字列です。アプリのマイグレーションに次を足してください（mittsmasa では `apps/main/migrations/0001_create_analytics_events.sql`）。
+
+```sql
+CREATE TABLE analytics_events (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  source TEXT NOT NULL CHECK (source IN ('client', 'server')),
+  occurred_at TEXT NOT NULL,
+  received_at TEXT NOT NULL,
+  anonymous_id TEXT,
+  user_id TEXT,
+  session_id TEXT,
+  path TEXT,
+  referrer TEXT,
+  user_agent TEXT,
+  country TEXT,
+  properties TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE INDEX analytics_events_occurred_at ON analytics_events (occurred_at);
+
+CREATE INDEX analytics_events_session_id ON analytics_events (session_id);
+
+CREATE INDEX analytics_events_name_occurred_at ON analytics_events (name, occurred_at);
+```
 
 ## GA でよく見る数字の出し方
 
@@ -55,32 +79,32 @@ SELECT date(occurred_at) AS day,
        count(*) AS page_views,
        count(DISTINCT anonymous_id) AS users,
        count(DISTINCT session_id) AS sessions
-FROM events
+FROM analytics_events
 WHERE name = 'page_view'
 GROUP BY day ORDER BY day;
 
 SELECT path, count(*) AS page_views
-FROM events WHERE name = 'page_view'
+FROM analytics_events WHERE name = 'page_view'
 GROUP BY path ORDER BY page_views DESC LIMIT 20;
 
 SELECT referrer, count(DISTINCT session_id) AS sessions
-FROM events WHERE name = 'page_view' AND referrer IS NOT NULL
+FROM analytics_events WHERE name = 'page_view' AND referrer IS NOT NULL
 GROUP BY referrer ORDER BY sessions DESC LIMIT 20;
 
 SELECT count(*) AS sessions,
        sum(page_views = 1) AS bounced_sessions
 FROM (
   SELECT session_id, count(*) AS page_views
-  FROM events WHERE name = 'page_view'
+  FROM analytics_events WHERE name = 'page_view'
   GROUP BY session_id
 );
 
 SELECT session_id,
        (julianday(max(occurred_at)) - julianday(min(occurred_at))) * 86400 AS seconds
-FROM events
+FROM analytics_events
 GROUP BY session_id;
 
 SELECT json_extract(properties, '$.target') AS target, count(*) AS clicks
-FROM events WHERE name = 'share_click'
+FROM analytics_events WHERE name = 'share_click'
 GROUP BY target;
 ```

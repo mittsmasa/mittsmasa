@@ -1,4 +1,4 @@
-CREATE TABLE events (
+CREATE TABLE analytics_events (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   source TEXT NOT NULL CHECK (source IN ('client', 'server')),
@@ -14,8 +14,8 @@ CREATE TABLE events (
   properties TEXT NOT NULL DEFAULT '{}'
 );
 
-CREATE INDEX events_occurred_at ON events (occurred_at);
+CREATE INDEX analytics_events_occurred_at ON analytics_events (occurred_at);
 
-CREATE INDEX events_session_id ON events (session_id);
+CREATE INDEX analytics_events_session_id ON analytics_events (session_id);
 
-CREATE INDEX events_name_occurred_at ON events (name, occurred_at);
+CREATE INDEX analytics_events_name_occurred_at ON analytics_events (name, occurred_at);

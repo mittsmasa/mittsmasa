@@ -168,7 +168,7 @@ describe("worker.fetch", () => {
     const env = {
       IMAGES: bucketWith({ "a-b/0123456789ab.png": "png-bytes" }),
       ASSETS: assets,
-      ANALYTICS_DB: analyticsDb(),
+      DB: analyticsDb(),
     };
 
     const response = await worker.fetch(
@@ -181,7 +181,7 @@ describe("worker.fetch", () => {
   });
 
   test("/images/ 以外は静的アセットに任せる", async () => {
-    const env = { IMAGES: bucketWith({}), ASSETS: assets, ANALYTICS_DB: analyticsDb() };
+    const env = { IMAGES: bucketWith({}), ASSETS: assets, DB: analyticsDb() };
 
     const response = await worker.fetch(
       new Request("https://blog.example/posts/hello-world/"),
@@ -194,7 +194,7 @@ describe("worker.fetch", () => {
 
   test("/api/events への POST はイベントを D1 に入れて 204 を返す", async () => {
     const db = analyticsDb();
-    const env = { IMAGES: bucketWith({}), ASSETS: assets, ANALYTICS_DB: db };
+    const env = { IMAGES: bucketWith({}), ASSETS: assets, DB: db };
     const body = JSON.stringify({
       events: [{ id: "e1", name: "page_view", occurredAt: "2026-12-09T00:00:00.000Z", path: "/" }],
     });

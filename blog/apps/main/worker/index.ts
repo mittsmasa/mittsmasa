@@ -28,7 +28,7 @@ type AssetsFetcher = {
 type Env = {
   IMAGES: ImageBucket;
   ASSETS: AssetsFetcher;
-  ANALYTICS_DB: D1Database;
+  DB: D1Database;
 };
 
 type ExecutionContext = {
@@ -69,7 +69,7 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === EVENTS_PATH) {
-      return collectEvents(request, d1Store(env.ANALYTICS_DB));
+      return collectEvents(request, d1Store(env.DB));
     }
     if (pathname.startsWith(IMAGE_PATH_PREFIX)) {
       return serveImage(request, {

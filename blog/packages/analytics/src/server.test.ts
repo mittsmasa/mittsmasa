@@ -203,7 +203,7 @@ describe("d1Store", () => {
 
     expect(batches).toHaveLength(1);
     expect(batches[0]).toHaveLength(2);
-    expect(prepared[0]?.sql).toContain("INSERT OR IGNORE INTO events");
+    expect(prepared[0]?.sql).toContain("INSERT OR IGNORE INTO analytics_events");
     expect(prepared[0]?.values).toEqual([
       "client-id",
       "page_view",
