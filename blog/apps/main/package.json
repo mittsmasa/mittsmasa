@@ -9,16 +9,16 @@
   },
   "dependencies": {
     "@blog/ui": "workspace:*",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@pandacss/dev": "2.6.0",
-    "@pandacss/vite": "2.6.0",
+    "@pandacss/dev": "catalog:",
+    "@pandacss/vite": "catalog:",
     "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
     "marked": "^18.2.0",
     "wrangler": "^4.162.0"
   }
