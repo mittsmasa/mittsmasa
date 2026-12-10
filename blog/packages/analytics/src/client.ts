@@ -42,8 +42,19 @@ export type ClientOptions = {
   randomId?: () => string;
 };
 
-export type Analytics = {
-  track(name: string, properties?: Properties): void;
+export type EventCatalog = Record<string, Properties>;
+
+export type EventName<Events extends EventCatalog> = Exclude<
+  keyof Events & string,
+  typeof PAGE_VIEW
+>;
+
+export type TrackArguments<P extends Properties> = {} extends P
+  ? [properties?: P]
+  : [properties: P];
+
+export type Analytics<Events extends EventCatalog = EventCatalog> = {
+  track<Name extends EventName<Events>>(name: Name, ...args: TrackArguments<Events[Name]>): void;
   pageView(properties?: Properties): void;
   setUserId(userId: string | null): void;
   flush(): void;
@@ -96,7 +107,9 @@ function pathOf(url: string): string {
   return new URL(url).pathname;
 }
 
-export function createAnalytics(options: ClientOptions = {}): Analytics {
+export function createAnalytics<Events extends EventCatalog = EventCatalog>(
+  options: ClientOptions = {},
+): Analytics<Events> {
   const endpoint = options.endpoint ?? DEFAULT_ENDPOINT;
   const cookies = options.cookies ?? documentCookies();
   const transport = options.transport ?? beacon;
@@ -155,7 +168,7 @@ export function createAnalytics(options: ClientOptions = {}): Analytics {
   }
 
   return {
-    track(name, properties = {}) {
+    track(name, ...[properties = {}]) {
       send(name, properties);
     },
     pageView(properties = {}) {
@@ -173,7 +186,7 @@ export function createAnalytics(options: ClientOptions = {}): Analytics {
   };
 }
 
-export function trackPageViews(analytics: Analytics): () => void {
+export function trackPageViews(analytics: Pick<Analytics, "pageView">): () => void {
   analytics.pageView();
   if (!("navigation" in window)) return () => undefined;
   let lastPath = location.pathname;

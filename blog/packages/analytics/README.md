@@ -30,6 +30,21 @@ analytics.setUserId("user-1");
 
 イベントはその場では送らず、メモリに貯めます。画面が隠れたとき（`visibilitychange` が hidden か `pagehide`）に、貯めた分を 1 回で送ります。20 件たまったときと、次の 1 件を足すと本文が 32 KiB を超えるときは、隠れるのを待たずに送ります。`analytics.flush()` で今すぐ送ることもできます。
 
+イベント名と properties の対応表を型引数で渡すと、`track` はその名前と形だけを受け付けます。対応表にない名前や、形の合わない properties は型エラーになります。`page_view` は `pageView` で送るので、`track` には渡せません。必須のキーが無い名前だけ、properties を省略できます。
+
+```ts
+type Events = {
+  share_click: { target: string };
+  menu_open: { from?: string };
+};
+
+const analytics = createAnalytics<Events>();
+analytics.track("share_click", { target: "x" });
+analytics.track("menu_open");
+```
+
+型引数を省くと、どの名前でも `Properties` を送れます。確かめるのは型だけで、受け口は名前ごとの中身までは見ません。
+
 ## サーバー
 
 ```ts

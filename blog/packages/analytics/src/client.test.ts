@@ -1,5 +1,13 @@
-import { describe, expect, test } from "vite-plus/test";
-import { type CookieJar, createAnalytics, type PageContext, type PageLifecycle } from "./client.ts";
+import { describe, expect, expectTypeOf, test } from "vite-plus/test";
+import {
+  type Analytics,
+  type CookieJar,
+  createAnalytics,
+  type EventName,
+  type PageContext,
+  type PageLifecycle,
+  type TrackArguments,
+} from "./client.ts";
 import type { EventInput } from "./event.ts";
 
 function memoryCookies(initial: Record<string, string> = {}) {
@@ -226,5 +234,52 @@ describe("createAnalytics のまとめ送り", () => {
     analytics.flush();
 
     expect(sent).toHaveLength(1);
+  });
+});
+
+describe("createAnalytics のイベント対応表", () => {
+  type Catalog = {
+    share: { target: string };
+    open: { from?: string };
+    page_view: { title: string };
+  };
+
+  test("対応表のキーから page_view を除いたものが track の名前になる", () => {
+    expectTypeOf<EventName<Catalog>>().toEqualTypeOf<"share" | "open">();
+  });
+
+  test("properties は名前ごとの型になり、必須のキーが無い名前だけ省略できる", () => {
+    expectTypeOf<TrackArguments<Catalog["share"]>>().toEqualTypeOf<
+      [properties: { target: string }]
+    >();
+    expectTypeOf<TrackArguments<Catalog["open"]>>().toEqualTypeOf<
+      [properties?: { from?: string }]
+    >();
+    expectTypeOf<Analytics<Catalog>["track"]>().parameter(0).toEqualTypeOf<"share" | "open">();
+  });
+
+  test("対応表を渡さなければ、どの名前も Properties で送れる", () => {
+    expectTypeOf<EventName<Record<string, never>>>().toEqualTypeOf<string>();
+  });
+
+  test("対応表を付けても、送る中身は変わらない", () => {
+    const sent: EventInput[] = [];
+    const analytics = createAnalytics<Catalog>({
+      cookies: memoryCookies().jar,
+      page: fakePage("https://blog.example/").page,
+      lifecycle: fakeLifecycle().lifecycle,
+      transport: (_endpoint, body) => {
+        sent.push(...(JSON.parse(body) as { events: EventInput[] }).events);
+      },
+    });
+
+    analytics.track("share", { target: "x" });
+    analytics.track("open");
+    analytics.flush();
+
+    expect(sent.map(({ name, properties }) => ({ name, properties }))).toEqual([
+      { name: "share", properties: { target: "x" } },
+      { name: "open", properties: {} },
+    ]);
   });
 });

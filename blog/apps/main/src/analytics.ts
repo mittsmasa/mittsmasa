@@ -1,14 +1,20 @@
 import { type Analytics, createAnalytics } from "@blog/analytics/client";
 
-const disabled: Analytics = {
+export type BlogEvents = {
+  scroll: { percent_scrolled: 100 };
+  click: { outbound: true; link_domain: string; link_url: string };
+  exception: { description: string; fatal: false };
+};
+
+const disabled: Analytics<BlogEvents> = {
   track: () => undefined,
   pageView: () => undefined,
   setUserId: () => undefined,
   flush: () => undefined,
 };
 
-export const analytics: Analytics =
-  import.meta.env.PROD && typeof window !== "undefined" ? createAnalytics() : disabled;
+export const analytics: Analytics<BlogEvents> =
+  import.meta.env.PROD && typeof window !== "undefined" ? createAnalytics<BlogEvents>() : disabled;
 
 const MAX_DESCRIPTION_LENGTH = 500;
 
