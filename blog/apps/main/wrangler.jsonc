@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "mittsmasa-blog",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "2dd6414c-6f52-43ee-85f9-65d678913705",
     },
   ],
   "ratelimits": [
