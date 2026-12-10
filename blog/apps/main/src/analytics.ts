@@ -1,4 +1,8 @@
-import { type Analytics, createAnalytics } from "@blog/analytics/client";
+import {
+  type Analytics,
+  createAnalytics,
+  trackPageViews as trackPageViewsOf,
+} from "@blog/analytics/client";
 
 export type BlogEvents = {
   scroll: { percent_scrolled: 100 };
@@ -24,4 +28,8 @@ export function trackException(error: unknown): void {
     description: description.slice(0, MAX_DESCRIPTION_LENGTH),
     fatal: false,
   });
+}
+
+export function trackPageViews(): () => void {
+  return trackPageViewsOf(analytics);
 }
