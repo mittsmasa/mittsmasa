@@ -1,6 +1,9 @@
-import type { EventInput, Properties, PropertyValue } from "./event.ts";
-
-export const MAX_EVENTS_PER_REQUEST = 20;
+import {
+  type EventInput,
+  MAX_EVENTS_PER_REQUEST,
+  type Properties,
+  type PropertyValue,
+} from "./event.ts";
 
 const NAME_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
 const MAX_PROPERTIES = 25;

@@ -2,6 +2,7 @@ import { parseCookies, serializeCookie } from "./cookie.ts";
 import {
   ANONYMOUS_ID_COOKIE,
   ANONYMOUS_ID_MAX_AGE_SECONDS,
+  MAX_BODY_BYTES,
   type EventInput,
   type EventSource,
   type Properties,
@@ -42,7 +43,6 @@ export type CollectOptions = {
   limiter?: RateLimiter;
 };
 
-const MAX_BODY_LENGTH = 32 * 1024;
 const BOT_PATTERN = /bot|crawl|spider|slurp|headless|lighthouse/i;
 
 const INSERT_EVENT = `INSERT OR IGNORE INTO analytics_events (
@@ -180,7 +180,7 @@ export async function collectEvents(
   if (await isRateLimited(request, options.limiter)) {
     return new Response("Too Many Requests", { status: 429 });
   }
-  const text = await readBody(request, MAX_BODY_LENGTH);
+  const text = await readBody(request, MAX_BODY_BYTES);
   if (text === undefined) {
     return new Response("Payload Too Large", { status: 413 });
   }

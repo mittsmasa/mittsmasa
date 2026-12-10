@@ -4,6 +4,7 @@ const disabled: Analytics = {
   track: () => undefined,
   pageView: () => undefined,
   setUserId: () => undefined,
+  flush: () => undefined,
 };
 
 export const analytics: Analytics =

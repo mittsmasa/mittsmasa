@@ -32,3 +32,7 @@ export const SESSION_ID_COOKIE = "analytics_session_id";
 export const ANONYMOUS_ID_MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
 
 export const SESSION_TIMEOUT_SECONDS = 30 * 60;
+
+export const MAX_EVENTS_PER_REQUEST = 20;
+
+export const MAX_BODY_BYTES = 32 * 1024;

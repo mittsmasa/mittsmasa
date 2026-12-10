@@ -28,6 +28,8 @@ analytics.setUserId("user-1");
 
 `trackPageViews` は最初の表示と、Navigation API での画面遷移ごとに `page_view` を送ります。送り先は同じオリジンの `/api/events` で、`navigator.sendBeacon` を使います。URL のクエリは送りません。
 
+イベントはその場では送らず、メモリに貯めます。画面が隠れたとき（`visibilitychange` が hidden か `pagehide`）に、貯めた分を 1 回で送ります。20 件たまったときと、次の 1 件を足すと本文が 32 KiB を超えるときは、隠れるのを待たずに送ります。`analytics.flush()` で今すぐ送ることもできます。
+
 ## サーバー
 
 ```ts

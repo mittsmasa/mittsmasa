@@ -3,6 +3,8 @@ import {
   ANONYMOUS_ID_COOKIE,
   ANONYMOUS_ID_MAX_AGE_SECONDS,
   type EventInput,
+  MAX_BODY_BYTES,
+  MAX_EVENTS_PER_REQUEST,
   PAGE_VIEW,
   type Properties,
   SESSION_ID_COOKIE,
@@ -26,11 +28,16 @@ export type PageContext = {
   title(): string;
 };
 
+export type PageLifecycle = {
+  onHidden(listener: () => void): void;
+};
+
 export type ClientOptions = {
   endpoint?: string;
   cookies?: CookieJar;
   transport?: Transport;
   page?: PageContext;
+  lifecycle?: PageLifecycle;
   now?: () => Date;
   randomId?: () => string;
 };
@@ -39,6 +46,7 @@ export type Analytics = {
   track(name: string, properties?: Properties): void;
   pageView(properties?: Properties): void;
   setUserId(userId: string | null): void;
+  flush(): void;
 };
 
 export const DEFAULT_ENDPOINT = "/api/events";
@@ -60,6 +68,25 @@ function locationPage(): PageContext {
   };
 }
 
+function documentLifecycle(): PageLifecycle {
+  return {
+    onHidden(listener) {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") listener();
+      });
+      window.addEventListener("pagehide", listener);
+    },
+  };
+}
+
+function batchBody(events: EventInput[]): string {
+  return JSON.stringify({ events });
+}
+
+function byteLength(text: string): number {
+  return new TextEncoder().encode(text).byteLength;
+}
+
 function beacon(endpoint: string, body: string): void {
   if (navigator.sendBeacon(endpoint, new Blob([body], { type: "text/plain" }))) return;
   fetch(endpoint, { method: "POST", body, keepalive: true }).catch(() => undefined);
@@ -76,6 +103,8 @@ export function createAnalytics(options: ClientOptions = {}): Analytics {
   const page = options.page ?? locationPage();
   const now = options.now ?? (() => new Date());
   const randomId = options.randomId ?? (() => crypto.randomUUID());
+  const lifecycle = options.lifecycle ?? documentLifecycle();
+  const pending: EventInput[] = [];
 
   let userId: string | null = null;
   let referrer = withoutQuery(page.referrer());
@@ -95,6 +124,21 @@ export function createAnalytics(options: ClientOptions = {}): Analytics {
     return id;
   }
 
+  function flush(): void {
+    if (pending.length === 0) return;
+    transport(endpoint, batchBody(pending.splice(0)));
+  }
+
+  function enqueue(event: EventInput): void {
+    if (pending.length > 0 && byteLength(batchBody([...pending, event])) > MAX_BODY_BYTES) {
+      flush();
+    }
+    pending.push(event);
+    if (pending.length >= MAX_EVENTS_PER_REQUEST) flush();
+  }
+
+  lifecycle.onHidden(flush);
+
   function send(name: string, properties: Properties): void {
     const event: EventInput = {
       id: randomId(),
@@ -107,7 +151,7 @@ export function createAnalytics(options: ClientOptions = {}): Analytics {
       referrer,
       properties,
     };
-    transport(endpoint, JSON.stringify({ events: [event] }));
+    enqueue(event);
   }
 
   return {
@@ -125,6 +169,7 @@ export function createAnalytics(options: ClientOptions = {}): Analytics {
     setUserId(id) {
       userId = id;
     },
+    flush,
   };
 }
 

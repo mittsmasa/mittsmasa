@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
-import { MAX_EVENTS_PER_REQUEST, parseEventBatch, parseEventInput } from "./validate.ts";
+import { MAX_EVENTS_PER_REQUEST } from "./event.ts";
+import { parseEventBatch, parseEventInput } from "./validate.ts";
 
 const valid = {
   id: "0b5b3c2e-6f0a-4c39-9a3e-2f1f6f0c9a11",
