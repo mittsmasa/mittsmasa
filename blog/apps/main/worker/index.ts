@@ -38,7 +38,7 @@ type ExecutionContext = {
 
 const IMAGE_PATH_PREFIX = "/images/";
 const IMAGE_CACHE_NAME = "images";
-export const EVENTS_PATH = "/api/events";
+const EVENTS_PATH = "/api/events";
 
 export async function serveImage(request: Request, source: ImageSource): Promise<Response> {
   const url = new URL(request.url);
