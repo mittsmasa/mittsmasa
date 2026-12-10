@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "@blog/ui/styles.css";
+import { trackPageViews } from "./analytics.ts";
 import { App } from "./app.tsx";
 
 const root = document.getElementById("root");
@@ -19,3 +20,5 @@ if (root.firstElementChild) {
 } else {
   createRoot(root).render(app);
 }
+
+trackPageViews();

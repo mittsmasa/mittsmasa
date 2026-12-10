@@ -8,6 +8,7 @@
     "preview": "vp preview --outDir dist/client"
   },
   "dependencies": {
+    "@blog/analytics": "workspace:*",
     "@blog/ui": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"

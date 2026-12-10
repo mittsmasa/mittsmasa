@@ -1,3 +1,5 @@
+import { collectEvents, type D1Database, d1Store, type RateLimiter } from "@blog/analytics/server";
+
 export type StoredImage = {
   body: ReadableStream;
   httpEtag: string;
@@ -26,6 +28,8 @@ type AssetsFetcher = {
 type Env = {
   IMAGES: ImageBucket;
   ASSETS: AssetsFetcher;
+  DB: D1Database;
+  EVENTS_RATE_LIMITER: RateLimiter;
 };
 
 type ExecutionContext = {
@@ -34,6 +38,7 @@ type ExecutionContext = {
 
 const IMAGE_PATH_PREFIX = "/images/";
 const IMAGE_CACHE_NAME = "images";
+const EVENTS_PATH = "/api/events";
 
 export async function serveImage(request: Request, source: ImageSource): Promise<Response> {
   const url = new URL(request.url);
@@ -63,7 +68,11 @@ export async function serveImage(request: Request, source: ImageSource): Promise
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    if (new URL(request.url).pathname.startsWith(IMAGE_PATH_PREFIX)) {
+    const { pathname } = new URL(request.url);
+    if (pathname === EVENTS_PATH) {
+      return collectEvents(request, d1Store(env.DB), { limiter: env.EVENTS_RATE_LIMITER });
+    }
+    if (pathname.startsWith(IMAGE_PATH_PREFIX)) {
       return serveImage(request, {
         bucket: env.IMAGES,
         cache: await caches.open(IMAGE_CACHE_NAME),
