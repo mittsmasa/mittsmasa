@@ -21,6 +21,6 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "marked": "18.4.0",
-    "wrangler": "4.170.0"
+    "wrangler": "4.171.0"
   }
 }
