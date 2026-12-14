@@ -32,9 +32,9 @@ jobs:
           cache: true
           run-install: |
             args: ["--frozen-lockfile"]
-      - name: Format, lint, type-check
-        run: vp check
       - name: Test
         run: vp test
+      - name: Format, lint, type-check
+        run: vp check
       - name: Build
         run: vp run -r build

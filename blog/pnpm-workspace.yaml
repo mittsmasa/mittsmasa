@@ -22,11 +22,6 @@ allowBuilds:
 pmOnFail: ignore
 runtimeOnFail: ignore
 
-peerDependencyRules:
-  allowedVersions:
-    vite: "1.6.0"
-    storybook>vite-plus: "1.6.0"
-
 overrides:
   "vite@*": "npm:@voidzero-dev/vite-plus-core@8.4.0"
   "vitest@*": "5.1.2"
