@@ -3,6 +3,7 @@ import {
   ANONYMOUS_ID_COOKIE,
   ANONYMOUS_ID_MAX_AGE_SECONDS,
   type EventInput,
+  EVENTS_ENDPOINT,
   MAX_BODY_BYTES,
   MAX_EVENTS_PER_REQUEST,
   PAGE_VIEW,
@@ -60,8 +61,6 @@ export type Analytics<Events extends EventCatalog = EventCatalog> = {
   flush(): void;
 };
 
-export const DEFAULT_ENDPOINT = "/api/events";
-
 function documentCookies(): CookieJar {
   return {
     get: (name) => parseCookies(document.cookie).get(name),
@@ -110,7 +109,7 @@ function pathOf(url: string): string {
 export function createAnalytics<Events extends EventCatalog = EventCatalog>(
   options: ClientOptions = {},
 ): Analytics<Events> {
-  const endpoint = options.endpoint ?? DEFAULT_ENDPOINT;
+  const endpoint = options.endpoint ?? EVENTS_ENDPOINT;
   const cookies = options.cookies ?? documentCookies();
   const transport = options.transport ?? beacon;
   const page = options.page ?? locationPage();

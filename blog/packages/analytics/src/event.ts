@@ -25,6 +25,8 @@ export type StoredEvent = EventInput & {
 
 export const PAGE_VIEW = "page_view";
 
+export const EVENTS_ENDPOINT = "/api/events";
+
 export const ANONYMOUS_ID_COOKIE = "analytics_anonymous_id";
 
 export const SESSION_ID_COOKIE = "analytics_session_id";

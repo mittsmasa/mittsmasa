@@ -14,7 +14,7 @@ import { withoutQuery } from "./url.ts";
 import { isEventName, parseEventBatch, parseProperties } from "./validate.ts";
 
 export type { EventInput, Properties, PropertyValue, StoredEvent } from "./event.ts";
-export { PAGE_VIEW } from "./event.ts";
+export { EVENTS_ENDPOINT, PAGE_VIEW } from "./event.ts";
 
 export type EventStore = {
   insert(events: StoredEvent[]): Promise<void>;
