@@ -48,11 +48,16 @@ analytics.track("menu_open");
 ## サーバー
 
 ```ts
-import { collectEvents, createServerTracker, d1Store } from "@blog/analytics/server";
+import {
+  collectEvents,
+  createServerTracker,
+  d1Store,
+  EVENTS_ENDPOINT,
+} from "@blog/analytics/server";
 
 const store = d1Store(env.DB);
 
-if (pathname === "/api/events") {
+if (pathname === EVENTS_ENDPOINT) {
   return collectEvents(request, store, { limiter: env.EVENTS_RATE_LIMITER });
 }
 

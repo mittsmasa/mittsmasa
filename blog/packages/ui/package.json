@@ -68,7 +68,7 @@
     "storybook-addon-vrt": "0.5.0"
   },
   "peerDependencies": {
-    "@pandacss/dev": "2.6.0",
-    "react": "19.3.1"
+    "@pandacss/dev": "catalog:",
+    "react": "catalog:"
   }
 }

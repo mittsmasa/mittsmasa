@@ -34,8 +34,8 @@
   },
   {
     "label": "ブログ: 下書きを作る",
-    "command": "sh",
-    "args": ["scripts/new-draft.sh"],
+    "command": "node",
+    "args": ["apps/main/scripts/new-draft.ts"],
     "cwd": "$ZED_WORKTREE_ROOT/blog",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
