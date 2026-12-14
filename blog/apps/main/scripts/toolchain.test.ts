@@ -19,8 +19,12 @@ function yamlSection(name: string): Record<string, string> {
   if (start === -1) throw new Error(`pnpm-workspace.yaml に ${name} がありません`);
   const entries: Record<string, string> = {};
   for (const line of lines.slice(start + 1)) {
+    if (line.trim() === "") continue;
+    if (!line.startsWith(" ")) break;
     const entry = /^ {2}"?([^":]+)"?: "?([^"]+)"?$/.exec(line);
-    if (!entry?.[1] || !entry[2]) break;
+    if (!entry?.[1] || !entry[2]) {
+      throw new Error(`pnpm-workspace.yaml の ${name} に読めない行があります: ${line}`);
+    }
     entries[entry[1]] = entry[2];
   }
   return entries;
