@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 export const BUCKET_NAME = "mittsmasa-blog-images";
-export const CACHE_CONTROL = "public, max-age=31536000, immutable";
 
 const SLUG_FORMAT = /^[a-z0-9-]+$/;
 const HASH_LENGTH = 12;
@@ -152,19 +151,18 @@ async function main(): Promise<void> {
     const path = file ?? (await readClipboardImage(workDir));
     const image = toImageUpload(slug, path, await readFile(path));
 
-    const wrangler = fileURLToPath(new URL("../node_modules/.bin/wrangler", import.meta.url));
-    await run(wrangler, [
+    const cf = fileURLToPath(new URL("../node_modules/.bin/cf", import.meta.url));
+    await run(cf, [
       "r2",
-      "object",
+      "objects",
       "put",
-      `${BUCKET_NAME}/${image.key}`,
+      image.key,
+      "--bucket-name",
+      BUCKET_NAME,
       "--file",
       path,
       "--content-type",
       image.contentType,
-      "--cache-control",
-      CACHE_CONTROL,
-      "--remote",
     ]);
 
     if (target) {

@@ -20,7 +20,6 @@ function bucketWith(objects: Record<string, string>): ImageBucket & { requestedK
         httpEtag: `"etag-of-${key}"`,
         writeHttpMetadata(headers) {
           headers.set("content-type", "image/png");
-          headers.set("cache-control", "public, max-age=31536000, immutable");
         },
       };
     },
@@ -90,7 +89,7 @@ function rateLimiter(success: boolean): RateLimiter {
 }
 
 describe("serveImage", () => {
-  test("/images/ を外したパスをキーとして引き、保存時のヘッダと ETag を付けて返す", async () => {
+  test("/images/ を外したパスをキーとして引き、保存時のヘッダと ETag に、保存時に無い cache-control も足して返す", async () => {
     const bucket = bucketWith({ "a-b/0123456789ab.png": "png-bytes" });
     const { source } = sourceWith(bucket);
 

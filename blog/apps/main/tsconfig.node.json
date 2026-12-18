@@ -17,5 +17,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["build", "scripts", "panda.config.ts", "vite.config.ts"]
+  "include": ["build", "scripts", "cloudflare.config.ts", "panda.config.ts", "vite.config.ts"]
 }

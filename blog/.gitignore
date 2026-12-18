@@ -1,5 +1,8 @@
 node_modules
 dist
 styled-system
+.cloudflare/
+.wrangler/
+.dev.vars*
 # storybook-addon-vrt。基準画像も CI で base を撮って作るので、何もコミットしない
 **/.vrt/
