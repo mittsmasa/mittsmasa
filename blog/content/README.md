@@ -55,16 +55,16 @@ Zed はリポジトリのルートを開いておきます。タスクは、ル�
 fnox -P blog-images --no-defaults exec -- node apps/main/scripts/upload-image.ts <slug> path/to/image.png
 ```
 
-`fnox exec` がリポジトリ直下の `fnox.toml` から Cloudflare の API トークンを復号し、wrangler に環境変数で渡します。準備は「初回の準備」を見てください。
+`fnox exec` がリポジトリ直下の `fnox.toml` から Cloudflare の API トークンを復号し、cf に環境変数で渡します。準備は「初回の準備」を見てください。
 
 ## 初回の準備
 
-一度だけ行います。手元には R2 だけを触れる API トークンを置き、`wrangler login` は使いません。`wrangler login` の既定スコープでは本番の Worker `mittsmasa-blog` も deploy できてしまい、CI の `environment: production` の承認を通らずに公開できるためです。
+一度だけ行います。手元には R2 だけを触れる API トークンを置き、`cf auth login` は使いません。`cf auth login` でログインすると、本番の Worker `mittsmasa-blog` も deploy できるようになります。CI の `environment: production` の承認を通らずに公開できてしまうためです。
 
 1. Cloudflare のダッシュボードの「API トークン」で、カスタムトークンを作ります
    - 権限: アカウント / Workers R2 ストレージ / 編集（Workers R2 Storage: Edit）。ほかの権限は付けません
    - アカウントリソース: このブログのアカウントだけ
-   - バケット単位の「Object Read & Write」は S3 互換 API 専用で、wrangler が使う Cloudflare REST API では通りません。そのためアカウント単位の R2 の権限にしています
+   - バケット単位の「Object Read & Write」は S3 互換 API 専用で、cf が使う Cloudflare REST API では通りません。そのためアカウント単位の R2 の権限にしています
 2. トークンとアカウント ID を、リポジトリ直下の `fnox.toml` のプロファイル `blog-images` に age で暗号化して書きます。リポジトリ直下で実行し、値はプロンプトで入れます。書き込まれた暗号文はコミットします
 
    ```sh
@@ -77,8 +77,8 @@ fnox -P blog-images --no-defaults exec -- node apps/main/scripts/upload-image.ts
    - 秘密鍵を失くしたら、`age-keygen` で鍵を作り直し、`fnox.toml` の `recipients` を新しい公開鍵に差し替えます。そのうえで Cloudflare のトークンを作り直し、2 つの値を set し直します
    - プロファイルを分けるのは、`fnox exec -- pnpm install` などほかのコマンドにトークンを渡さないためです
 
-3. 以前に `wrangler login` していたら、手元の OAuth トークンを消します: `cd blog/apps/main && vp exec wrangler logout`
-4. バケットを作ります: `cd blog/apps/main && fnox -P blog-images --no-defaults exec -- vp exec wrangler r2 bucket create mittsmasa-blog-images`
+3. 以前に `wrangler login` していたら、手元に残っている wrangler の OAuth トークンを消します。wrangler は依存から外したので、一度だけ取ってきて消します: `pnpm dlx wrangler logout`
+4. バケットを作ります: `cd blog/apps/main && fnox -P blog-images --no-defaults exec -- vp exec cf r2 buckets create --name mittsmasa-blog-images`
 5. Zed のキーにタスクを割り当てます。`~/.config/zed/keymap.json` に足します。Markdown を開いているときだけ効きます
 
 ```json
@@ -89,6 +89,19 @@ fnox -P blog-images --no-defaults exec -- node apps/main/scripts/upload-image.ts
   }
 }
 ```
+
+## D1 のマイグレーションを適用する
+
+アナリティクスのテーブルは、`apps/main/migrations/` の SQL で作ります。SQL を足したら、`blog/apps/main` で次を実行します。
+
+```sh
+vp exec cf d1 migrations apply 2dd6414c-6f52-43ee-85f9-65d678913705
+```
+
+- 引数は D1 のデータベース ID です。`cloudflare.config.ts` の `DB` の `id` と同じ値です
+- 既定で本番のデータベースに適用します。手元の dev で使うデータベースに適用するときは `--local` を付けます
+- 適用済みの SQL は `d1_migrations` テーブルに記録されます。wrangler の既定と同じテーブルなので、wrangler で適用した分は流し直されません
+- 本番に適用するには、D1 を編集できる API トークンが要ります。画像用の `blog-images` のトークンは R2 しか触れないので、ここでは使えません
 
 ## Cloudflare に課金されないようにする
 

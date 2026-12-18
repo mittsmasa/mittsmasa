@@ -44,6 +44,7 @@ type ExecutionContext = {
 
 const IMAGE_PATH_PREFIX = "/images/";
 const IMAGE_CACHE_NAME = "images";
+const IMAGE_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
 export async function serveImage(request: Request, source: ImageSource): Promise<Response> {
   const url = new URL(request.url);
@@ -65,6 +66,7 @@ export async function serveImage(request: Request, source: ImageSource): Promise
 
   const headers = new Headers();
   object.writeHttpMetadata(headers);
+  headers.set("cache-control", IMAGE_CACHE_CONTROL);
   headers.set("etag", object.httpEtag);
   const response = new Response(object.body, { headers });
   source.waitUntil(source.cache.put(cacheKey, response.clone()));

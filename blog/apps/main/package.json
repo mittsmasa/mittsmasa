@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "vp build --outDir dist/client && vp build --outDir dist/server --ssr src/entry-server.tsx && node scripts/prerender.ts",
-    "preview": "vp preview --outDir dist/client"
+    "build": "cf build",
+    "preview": "vp preview"
   },
   "dependencies": {
     "@blog/analytics": "workspace:*",
@@ -14,13 +14,15 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.3",
     "@pandacss/dev": "catalog:",
     "@pandacss/vite": "catalog:",
     "@types/node": "26.6.12",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "cf": "1.1.0",
     "marked": "18.4.1",
-    "wrangler": "4.173.1"
+    "vite-plus": "catalog:"
   }
 }
