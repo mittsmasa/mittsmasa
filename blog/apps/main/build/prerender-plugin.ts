@@ -15,7 +15,7 @@ type EntryServer = {
   staticPaths: readonly string[];
 };
 
-export type PrerenderedPage = {
+type PrerenderedPage = {
   file: string;
   html: string;
 };

@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import type { Connect, Plugin } from "vite-plus";
 
 const IMAGE_PATH_PREFIX = "/images/";
@@ -27,7 +28,7 @@ function forwardImages(origin: string): Connect.NextHandleFunction {
           res.end();
           return;
         }
-        Readable.fromWeb(upstream.body).pipe(res);
+        return pipeline(Readable.fromWeb(upstream.body), res);
       })
       .catch(next);
   };

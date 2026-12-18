@@ -77,7 +77,7 @@ fnox -P blog-images --no-defaults exec -- node apps/main/scripts/upload-image.ts
    - 秘密鍵を失くしたら、`age-keygen` で鍵を作り直し、`fnox.toml` の `recipients` を新しい公開鍵に差し替えます。そのうえで Cloudflare のトークンを作り直し、2 つの値を set し直します
    - プロファイルを分けるのは、`fnox exec -- pnpm install` などほかのコマンドにトークンを渡さないためです
 
-3. 以前に `wrangler login` していたら、手元に残っている wrangler の OAuth トークンを消します。wrangler は依存から外したので、一度だけ取ってきて消します: `pnpm dlx wrangler logout`
+3. 以前に `wrangler login` していたら、手元に残っている wrangler の OAuth トークンを消します。wrangler は依存から外したので、一度だけ取ってきて消します: `pnpm dlx wrangler@4.173.1 logout`
 4. バケットを作ります: `cd blog/apps/main && fnox -P blog-images --no-defaults exec -- vp exec cf r2 buckets create --name mittsmasa-blog-images`
 5. Zed のキーにタスクを割り当てます。`~/.config/zed/keymap.json` に足します。Markdown を開いているときだけ効きます
 
