@@ -61,7 +61,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "5.1.2",
-    "playwright": "1.65.2",
+    "playwright": "1.66.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "storybook": "11.0.5",
