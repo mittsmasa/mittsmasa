@@ -22,7 +22,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "cf": "1.1.0",
-    "marked": "18.4.1",
+    "marked": "18.4.2",
     "vite-plus": "catalog:"
   }
 }
