@@ -70,6 +70,7 @@ export default defineConfig({
         article: {
           top: { value: { base: "28px", md: "56px" } },
           headerGap: { value: { base: "8px", md: "10px" } },
+          metaGap: { value: "16px" },
           headerBottom: { value: { base: "28px", md: "40px" } },
         },
         prose: {

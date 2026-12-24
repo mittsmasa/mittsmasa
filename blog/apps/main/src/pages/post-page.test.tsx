@@ -20,13 +20,14 @@ function linkOf(html: string, label: string): string | undefined {
 }
 
 describe("PostPage", () => {
-  test("題、日付、届いた本文を出す", async () => {
+  test("題、日付、本文の文字数、届いた本文を出す", async () => {
     const html = await render(
       <PostPage post={post("current")} body={Promise.resolve("<p>本文です。</p>")} />,
     );
 
     expect(html).toContain("current の題");
     expect(html).toContain("2026.11.22");
+    expect(html).toContain(">5字<");
     expect(html).toContain("<p>本文です。</p>");
   });
 

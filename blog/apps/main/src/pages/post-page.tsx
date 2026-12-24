@@ -2,6 +2,7 @@ import { Article, ArticleFooter, PostPager, TextLink } from "@blog/ui";
 import { type MouseEvent, use, useRef } from "react";
 import { analytics } from "../analytics.ts";
 import { postListPath, postPath } from "../paths.ts";
+import { countCharacters } from "../posts/count-characters.ts";
 import type { PostMeta } from "../posts/index.ts";
 import { outboundLink } from "./outbound-link.ts";
 import { SITE_NAME } from "./site.ts";
@@ -42,6 +43,7 @@ export function PostPage({ post, body, newer, older }: Props) {
         <Article
           date={post.date}
           title={post.title}
+          characterCount={countCharacters(html)}
           trustedHtml={html}
           backLink={<TextLink href={postListPath}>すべての記事へ</TextLink>}
         />
