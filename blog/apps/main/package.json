@@ -14,7 +14,7 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.3",
+    "@cloudflare/vite-plugin": "2.1.1",
     "@pandacss/dev": "catalog:",
     "@pandacss/vite": "catalog:",
     "@types/node": "26.6.12",
