@@ -36,6 +36,7 @@ const prose = css({
     color: "fg.muted",
   },
   "& a": { textDecoration: "underline" },
+  "& blockquote a": { color: "inherit" },
   "& strong": { fontWeight: "emphasis" },
   "& pre": {
     marginBlock: "prose.preMargin",
