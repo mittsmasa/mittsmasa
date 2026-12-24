@@ -8,7 +8,6 @@ import { parseArgs } from "node:util";
 
 export const BUCKET_NAME = "mittsmasa-blog-images";
 
-const SLUG_FORMAT = /^[a-z0-9-]+$/;
 const HASH_LENGTH = 12;
 const CONTENT_TYPES: Record<string, string> = {
   ".png": "image/png",
@@ -64,14 +63,7 @@ function hasText(line: string | undefined): boolean {
   return line !== undefined && line.trim() !== "";
 }
 
-export function assertSlug(slug: string): void {
-  if (!SLUG_FORMAT.test(slug)) {
-    throw new Error(`slug は ${SLUG_FORMAT.source} の形で渡してください: ${slug}`);
-  }
-}
-
-export function toImageUpload(slug: string, fileName: string, bytes: Uint8Array): ImageUpload {
-  assertSlug(slug);
+export function toImageUpload(fileName: string, bytes: Uint8Array): ImageUpload {
   const extension = extname(fileName).toLowerCase();
   const contentType = CONTENT_TYPES[extension];
   if (!contentType) {
@@ -80,7 +72,7 @@ export function toImageUpload(slug: string, fileName: string, bytes: Uint8Array)
     );
   }
   const hash = createHash("sha256").update(bytes).digest("hex").slice(0, HASH_LENGTH);
-  const key = `${slug}/${hash}${extension}`;
+  const key = `${hash}${extension}`;
   return { key, contentType, markdown: `![](/images/${key})` };
 }
 
@@ -139,8 +131,7 @@ async function main(): Promise<void> {
     allowPositionals: true,
     options: { into: { type: "string" }, row: { type: "string" } },
   });
-  const [slug = "", file] = positionals;
-  assertSlug(slug);
+  const [file] = positionals;
   const target = toInsertTarget(values.into, values.row);
   if (target && !(await isFile(target.path))) {
     throw new Error(`--into のファイルがありません: ${target.path}`);
@@ -149,7 +140,7 @@ async function main(): Promise<void> {
   const workDir = await mkdtemp(join(tmpdir(), "upload-image-"));
   try {
     const path = file ?? (await readClipboardImage(workDir));
-    const image = toImageUpload(slug, path, await readFile(path));
+    const image = toImageUpload(path, await readFile(path));
 
     const cf = fileURLToPath(new URL("../node_modules/.bin/cf", import.meta.url));
     await run(cf, [

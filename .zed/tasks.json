@@ -10,7 +10,6 @@
       "--",
       "node",
       "apps/main/scripts/upload-image.ts",
-      "$ZED_STEM",
       "--into",
       "$ZED_FILE",
       "--row",

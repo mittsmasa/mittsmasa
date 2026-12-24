@@ -1,41 +1,31 @@
 import { describe, expect, test } from "vite-plus/test";
-import { assertSlug, insertImageLine, toImageUpload, toInsertTarget } from "./upload-image.ts";
+import { insertImageLine, toImageUpload, toInsertTarget } from "./upload-image.ts";
 
 const HELLO = new TextEncoder().encode("hello");
 
 describe("toImageUpload", () => {
-  test("キーは slug と中身の SHA-256 の先頭 12 桁で作り、/images/ を付けた Markdown を返す", () => {
-    expect(toImageUpload("a-b", "/tmp/Screenshot 1.png", HELLO)).toEqual({
-      key: "a-b/2cf24dba5fb0.png",
+  test("キーは中身の SHA-256 の先頭 12 桁と拡張子で作り、/images/ を付けた Markdown を返す", () => {
+    expect(toImageUpload("/tmp/Screenshot 1.png", HELLO)).toEqual({
+      key: "2cf24dba5fb0.png",
       contentType: "image/png",
-      markdown: "![](/images/a-b/2cf24dba5fb0.png)",
+      markdown: "![](/images/2cf24dba5fb0.png)",
     });
   });
 
   test("拡張子は小文字にそろえ、jpeg も image/jpeg として受ける", () => {
-    expect(toImageUpload("a-b", "photo.JPEG", HELLO)).toMatchObject({
-      key: "a-b/2cf24dba5fb0.jpeg",
+    expect(toImageUpload("photo.JPEG", HELLO)).toMatchObject({
+      key: "2cf24dba5fb0.jpeg",
       contentType: "image/jpeg",
     });
   });
 
   test("SVG は同じオリジンでスクリプトが動きうるので受けない", () => {
-    expect(() => toImageUpload("a-b", "icon.svg", HELLO)).toThrow("icon.svg");
-  });
-});
-
-describe("assertSlug", () => {
-  test.each(["Bad Slug", "", "a/b", "日本語"])("%j は slug として受けない", (slug) => {
-    expect(() => assertSlug(slug)).toThrow("slug");
-  });
-
-  test("英小文字と数字とハイフンだけの slug は受ける", () => {
-    expect(() => assertSlug("hello-world-2")).not.toThrow();
+    expect(() => toImageUpload("icon.svg", HELLO)).toThrow("icon.svg");
   });
 });
 
 describe("insertImageLine", () => {
-  const IMAGE = "![](/images/a-b/2cf24dba5fb0.png)";
+  const IMAGE = "![](/images/2cf24dba5fb0.png)";
 
   test("段落の間の空行で実行すると、空行を画像に置き換え、前後の段落とは空行で離す", () => {
     expect(insertImageLine("a\n\nb\n", 2, IMAGE)).toBe(`a\n\n${IMAGE}\n\nb\n`);
