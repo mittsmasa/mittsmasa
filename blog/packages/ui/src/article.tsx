@@ -6,6 +6,7 @@ import { PageTitle } from "./page-title.tsx";
 type Props = {
   date: string;
   title: string;
+  characterCount: number;
   trustedHtml: string;
   backLink?: ReactNode;
 };
@@ -62,7 +63,7 @@ const prose = css({
   },
 });
 
-export function Article({ date, title, trustedHtml, backLink }: Props) {
+export function Article({ date, title, characterCount, trustedHtml, backLink }: Props) {
   return (
     <article
       className={css({
@@ -82,9 +83,17 @@ export function Article({ date, title, trustedHtml, backLink }: Props) {
         })}
       >
         {backLink}
-        <time dateTime={date} className={css({ textStyle: "meta", color: "fg.muted" })}>
-          {formatDate(date, "full")}
-        </time>
+        <div
+          className={css({
+            display: "flex",
+            gap: "article.metaGap",
+            textStyle: "meta",
+            color: "fg.muted",
+          })}
+        >
+          <time dateTime={date}>{formatDate(date, "full")}</time>
+          <span>{`${characterCount.toLocaleString("ja-JP")}字`}</span>
+        </div>
         <PageTitle>{title}</PageTitle>
       </div>
       <div className={prose} dangerouslySetInnerHTML={{ __html: trustedHtml }} />
