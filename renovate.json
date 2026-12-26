@@ -36,8 +36,8 @@
       "separateMajorMinor": false
     },
     {
-      "description": "Playwright は npm の版と VRT のコンテナの版をそろえる",
-      "matchPackageNames": ["playwright", "mcr.microsoft.com/playwright"],
+      "description": "Playwright は上げるとブラウザの版も変わり、VRT に差分が出うるので、ほかの更新と分ける",
+      "matchPackageNames": ["playwright"],
       "groupName": "playwright"
     }
   ]

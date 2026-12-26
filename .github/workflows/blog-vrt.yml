@@ -21,8 +21,6 @@ jobs:
   vrt:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     permissions:
       contents: read
       pull-requests: write
@@ -42,14 +40,15 @@ jobs:
             args: ["--frozen-lockfile"]
       - name: base を worktree に用意する
         run: |
-          git -c safe.directory="$GITHUB_WORKSPACE" worktree add --detach "$RUNNER_TEMP/vrt-base" HEAD^1
+          git worktree add --detach "$RUNNER_TEMP/vrt-base" HEAD^1
       - name: base を撮って基準画像にする
         run: |
           cd "$RUNNER_TEMP/vrt-base/blog"
           vp install --frozen-lockfile
           cd packages/ui
+          vp exec playwright install chromium --with-deps --only-shell
           rc=0
-          GITHUB_ACTIONS=false npx --no-install svrt run -- --config vitest.storybook.config.ts || rc=$?
+          GITHUB_ACTIONS=false vp exec svrt run -- --config vitest.storybook.config.ts || rc=$?
           case "$rc" in
             0 | 1) ;;
             3) echo "::warning::base のストーリーのテストが落ちた。撮れた分だけで比べ、撮れなかったストーリーは added になる" ;;
@@ -65,8 +64,9 @@ jobs:
         id: vrt
         working-directory: blog/packages/ui
         run: |
+          vp exec playwright install chromium --with-deps --only-shell
           rc=0
-          npx --no-install svrt run -- --config vitest.storybook.config.ts || rc=$?
+          vp exec svrt run -- --config vitest.storybook.config.ts || rc=$?
           echo "exit-code=$rc" >> "$GITHUB_OUTPUT"
           case "$rc" in
             0 | 1) exit 0 ;;
@@ -78,7 +78,7 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: npx --no-install svrt comment
+        run: vp exec svrt comment
       - name: .vrt を artifact に上げる
         if: always() && (steps.vrt.outputs.exit-code == '1' || steps.vrt.outcome == 'failure')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
