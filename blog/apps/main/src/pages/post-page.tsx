@@ -5,7 +5,7 @@ import { postListPath, postPath } from "../paths.ts";
 import { countCharacters } from "../posts/count-characters.ts";
 import type { PostMeta } from "../posts/index.ts";
 import { outboundLink } from "./outbound-link.ts";
-import { SITE_NAME } from "./site.ts";
+import { PageMeta } from "./page-meta.tsx";
 import { useReadToEnd } from "./use-read-to-end.ts";
 
 type Props = {
@@ -38,7 +38,13 @@ export function PostPage({ post, body, newer, older }: Props) {
   useReadToEnd(articleEnd, post.slug, trackReadToEnd);
   return (
     <>
-      <title>{`${post.title} | ${SITE_NAME}`}</title>
+      <PageMeta
+        title={post.title}
+        description={post.excerpt}
+        path={postPath(post.slug)}
+        image={post.image}
+        publishedOn={post.date}
+      />
       <main onClick={trackOutboundClick}>
         <Article
           date={post.date}

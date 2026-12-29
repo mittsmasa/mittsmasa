@@ -8,8 +8,9 @@ import {
   SiteFooter,
   TextLink,
 } from "@blog/ui";
-import { postListPath, postPath } from "../paths.ts";
+import { postListPath, postPath, topPath } from "../paths.ts";
 import type { PostMeta } from "../posts/index.ts";
+import { PageMeta } from "./page-meta.tsx";
 import { COPYRIGHT, SITE_LEAD, SITE_NAME } from "./site.ts";
 
 const RECENT_COUNT = 4;
@@ -23,7 +24,7 @@ export function TopPage({ posts }: Props) {
   const recent = rest.slice(0, RECENT_COUNT);
   return (
     <>
-      <title>{SITE_NAME}</title>
+      <PageMeta title={SITE_NAME} description={SITE_LEAD} path={topPath} />
       <PageMain>
         <PageTitle visuallyHidden>{SITE_NAME}</PageTitle>
         <Lead>{SITE_LEAD}</Lead>

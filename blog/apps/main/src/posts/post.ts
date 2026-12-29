@@ -6,6 +6,7 @@ export type PostFrontmatter = {
 export type PostMeta = PostFrontmatter & {
   slug: string;
   excerpt: string;
+  image?: string;
 };
 
 export type PostMetaSource = Omit<PostMeta, "slug">;
