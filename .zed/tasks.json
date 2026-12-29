@@ -40,5 +40,21 @@
     "allow_concurrent_runs": false,
     "reveal": "no_focus",
     "hide": "on_success"
+  },
+  {
+    "label": "ブログ: 閲覧数を見る",
+    "command": "fnox",
+    "args": [
+      "-P",
+      "blog-analytics",
+      "--no-defaults",
+      "exec",
+      "--",
+      "node",
+      "apps/main/scripts/analytics-report.ts"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT/blog",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
   }
 ]

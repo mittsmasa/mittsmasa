@@ -1,7 +1,6 @@
-import { execFile } from "node:child_process";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { promisify } from "node:util";
+import { CF_PATH, run } from "./run.ts";
 
 const appDir = join(import.meta.dirname, "..");
 
@@ -24,11 +23,9 @@ export function findPending(files: readonly string[], applied: readonly string[]
 }
 
 async function queryAppliedNames(databaseId: string): Promise<string[]> {
-  const cf = join(appDir, "node_modules", ".bin", "cf");
   const sql = "SELECT name FROM d1_migrations";
   try {
-    const { stdout } = await promisify(execFile)(cf, ["d1", "query", databaseId, "--sql", sql]);
-    return toAppliedNames(stdout);
+    return toAppliedNames(await run(CF_PATH, ["d1", "query", databaseId, "--sql", sql]));
   } catch (error) {
     throw new Error(
       "本番の D1 から適用済みのマイグレーションを読めませんでした。CLOUDFLARE_API_TOKEN に D1 の読み取り権限があるか確かめてください",

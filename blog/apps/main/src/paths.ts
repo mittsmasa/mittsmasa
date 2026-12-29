@@ -1,5 +1,11 @@
 export const topPath = "/";
 
+export const feedPath = "/feed.xml";
+
+export const sitemapPath = "/sitemap.xml";
+
+export const robotsPath = "/robots.txt";
+
 export const postListPattern = "/posts";
 
 export const postListPath = "/posts/";
