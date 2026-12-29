@@ -1,5 +1,6 @@
 import type { Plugin } from "vite-plus";
 import { toExcerpt } from "../src/posts/excerpt.ts";
+import { toFirstImage } from "../src/posts/first-image.ts";
 import { parseFrontmatter } from "../src/posts/frontmatter.ts";
 import { toPostHtml } from "../src/posts/html.ts";
 import { toPostFrontmatter, type PostMetaSource } from "../src/posts/post.ts";
@@ -20,6 +21,7 @@ export function postsPlugin(): Plugin {
           const meta: PostMetaSource = {
             ...toPostFrontmatter(name, fields),
             excerpt: toExcerpt(body),
+            image: toFirstImage(body),
           };
           return { code: `export default ${JSON.stringify(meta)};`, map: null, moduleType: "js" };
         }

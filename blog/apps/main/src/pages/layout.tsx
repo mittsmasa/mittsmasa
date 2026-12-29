@@ -1,6 +1,6 @@
 import { Lead, PageMain, SiteHeader } from "@blog/ui";
 import { Suspense, ViewTransition, type ReactNode } from "react";
-import { topPath } from "../paths.ts";
+import { feedPath, topPath } from "../paths.ts";
 import { setDarkMode, useDarkMode } from "./dark-mode.ts";
 import { SITE_NAME } from "./site.ts";
 import { useDelayed } from "./use-delayed.ts";
@@ -17,6 +17,7 @@ export function Layout({ pending, children }: Props) {
   const darkMode = useDarkMode();
   return (
     <>
+      <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={feedPath} />
       <SiteHeader
         siteName={SITE_NAME}
         topHref={topPath}
