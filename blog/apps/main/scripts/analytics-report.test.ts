@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, test } from "vite-plus/test";
-import { PRODUCTION_ORIGIN } from "../build/production-origin.ts";
+import { SITE_ORIGIN } from "../src/pages/site.ts";
 import {
   DATABASE_ID,
   ENTRANCES_SQL,
@@ -97,7 +97,7 @@ describe("ENTRANCES_SQL", () => {
   test("訪問ごとに、最初のページの参照元だけを数える", () => {
     const db = databaseWith([
       { referrer: "https://www.google.com/" },
-      { path: "/posts/tsunagari/", referrer: `${PRODUCTION_ORIGIN}/posts/hajimeni/` },
+      { path: "/posts/tsunagari/", referrer: `${SITE_ORIGIN}/posts/hajimeni/` },
       { session: "session-2", path: "/" },
     ]);
 
@@ -112,7 +112,7 @@ describe("toSource", () => {
   test.each([
     ["https://t.co/abc", "t.co"],
     [null, "（参照元なし）"],
-    [`${PRODUCTION_ORIGIN}/posts/`, "（サイト内から再開）"],
+    [`${SITE_ORIGIN}/posts/`, "（サイト内から再開）"],
     ["null/", "null/"],
   ])("%s は %s と出す", (referrer, source) => {
     expect(toSource(referrer)).toBe(source);

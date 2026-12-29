@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { PRODUCTION_ORIGIN } from "../build/production-origin.ts";
+import { SITE_ORIGIN } from "../src/pages/site.ts";
 import { CF_PATH, run } from "./run.ts";
 
 export const DATABASE_ID = "2dd6414c-6f52-43ee-85f9-65d678913705";
@@ -60,7 +60,7 @@ export function toSource(referrer: string | null): string {
   if (referrer === null) return DIRECT;
   if (!URL.canParse(referrer)) return referrer;
   const { origin, host } = new URL(referrer);
-  return origin === PRODUCTION_ORIGIN ? INTERNAL : host || referrer;
+  return origin === SITE_ORIGIN ? INTERNAL : host || referrer;
 }
 
 function printable(value: string): string {

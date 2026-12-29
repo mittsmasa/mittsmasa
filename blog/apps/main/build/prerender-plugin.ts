@@ -13,6 +13,7 @@ type RenderedDocument = { head: string; body: string };
 type EntryServer = {
   renderToHtml: (path: string) => Promise<RenderedDocument>;
   staticPaths: readonly string[];
+  staticFiles: Readonly<Record<string, string>>;
 };
 
 type PrerenderedPage = {
@@ -68,7 +69,7 @@ export function prerenderPlugin(): Plugin {
 
         const serverDir = resolve(builder.config.root, prerender.config.build.outDir);
         const clientDir = resolve(builder.config.root, client.config.build.outDir);
-        const { renderToHtml, staticPaths }: EntryServer = await import(
+        const { renderToHtml, staticPaths, staticFiles }: EntryServer = await import(
           pathToFileURL(join(serverDir, `${SERVER_ENTRY}.js`)).href
         );
         const template = await readFile(join(clientDir, "index.html"), "utf8");
@@ -81,6 +82,9 @@ export function prerenderPlugin(): Plugin {
           const file = join(clientDir, page.file);
           await mkdir(dirname(file), { recursive: true });
           await writeFile(file, page.html);
+        }
+        for (const [path, content] of Object.entries(staticFiles)) {
+          await writeFile(join(clientDir, path), content);
         }
         await rm(serverDir, { recursive: true, force: true });
       },
