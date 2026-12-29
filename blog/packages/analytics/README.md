@@ -104,6 +104,8 @@ CREATE INDEX analytics_events_name_occurred_at ON analytics_events (name, occurr
 
 ## GA でよく見る数字の出し方
 
+mittsmasa の記事別の閲覧数、読了、流入元は、`apps/main/scripts/analytics-report.ts` で出せます。使い方は `blog/content/README.md` にあります。ほかの数字は、次の SQL を元に出します。
+
 ```sql
 SELECT date(occurred_at) AS day,
        count(*) AS page_views,

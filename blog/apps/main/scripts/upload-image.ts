@@ -1,10 +1,9 @@
-import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { CF_PATH, run } from "./run.ts";
 
 export const BUCKET_NAME = "mittsmasa-blog-images";
 
@@ -76,25 +75,6 @@ export function toImageUpload(fileName: string, bytes: Uint8Array): ImageUpload 
   return { key, contentType, markdown: `![](/images/${key})` };
 }
 
-function run(command: string, args: string[], input = ""): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { stdio: ["pipe", "pipe", "inherit"] });
-    let stdout = "";
-    child.stdout.on("data", (chunk: Buffer) => {
-      stdout += chunk.toString();
-    });
-    child.on("error", reject);
-    child.on("close", (code) => {
-      if (code === 0) {
-        resolve(stdout);
-      } else {
-        reject(new Error(`${command} が終了コード ${code} で終わりました`));
-      }
-    });
-    child.stdin.end(input);
-  });
-}
-
 async function isFile(path: string): Promise<boolean> {
   return stat(path).then(
     (stats) => stats.isFile(),
@@ -142,8 +122,7 @@ async function main(): Promise<void> {
     const path = file ?? (await readClipboardImage(workDir));
     const image = toImageUpload(path, await readFile(path));
 
-    const cf = fileURLToPath(new URL("../node_modules/.bin/cf", import.meta.url));
-    await run(cf, [
+    await run(CF_PATH, [
       "r2",
       "objects",
       "put",
