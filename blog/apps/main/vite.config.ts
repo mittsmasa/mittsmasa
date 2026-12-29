@@ -5,8 +5,7 @@ import { defineConfig } from "vite-plus";
 import { imagesDevProxy } from "./build/images-dev-proxy.ts";
 import { postsPlugin } from "./build/posts-plugin.ts";
 import { prerenderPlugin } from "./build/prerender-plugin.ts";
-
-const PRODUCTION_ORIGIN = "https://mittsmasa-blog.mitts-3be.workers.dev";
+import { PRODUCTION_ORIGIN } from "./build/production-origin.ts";
 
 export default defineConfig({
   plugins: [
