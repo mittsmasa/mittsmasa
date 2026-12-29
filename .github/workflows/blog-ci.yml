@@ -1,12 +1,8 @@
 name: blog CI
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "blog/**"
-      - ".github/workflows/blog-ci.yml"
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -38,3 +34,10 @@ jobs:
         run: vp check
       - name: Build
         run: vp run -r build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: blog-site
+          path: blog/apps/main/.cloudflare/output
+          include-hidden-files: true
+          if-no-files-found: error

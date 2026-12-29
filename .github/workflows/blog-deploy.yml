@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "blog/**"
+      - ".github/workflows/blog-ci.yml"
       - ".github/workflows/blog-deploy.yml"
   workflow_dispatch:
 
@@ -16,33 +17,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: blog
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
-        with:
-          working-directory: blog
-          cache: true
-          run-install: |
-            args: ["--frozen-lockfile"]
-      - name: Build
-        run: vp run -r build
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: blog-site
-          path: blog/apps/main/.cloudflare/output
-          include-hidden-files: true
-          if-no-files-found: error
+  ci:
+    uses: ./.github/workflows/blog-ci.yml
 
   deploy:
-    needs: build
+    needs: ci
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     environment:
@@ -64,6 +43,12 @@ jobs:
         with:
           name: blog-site
           path: blog/apps/main/.cloudflare/output
+      - name: Check D1 migrations
+        run: node scripts/check-migrations.ts
+        env:
+          CF_SEND_TELEMETRY: "false"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Deploy
         run: vp exec cf deploy --prebuilt --no-provision
         env:

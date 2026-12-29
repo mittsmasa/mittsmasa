@@ -95,7 +95,7 @@ fnox -P blog-images --no-defaults exec -- node apps/main/scripts/upload-image.ts
 
 ## D1 のマイグレーションを適用する
 
-アナリティクスのテーブルは、`apps/main/migrations/` の SQL で作ります。SQL を足したら、`blog/apps/main` で次を実行します。
+アナリティクスのテーブルは、`apps/main/migrations/` の SQL で作ります。SQL を足したら、PR をマージする前に `blog/apps/main` で次を実行します。
 
 ```sh
 vp exec cf d1 migrations apply 2dd6414c-6f52-43ee-85f9-65d678913705
@@ -105,6 +105,8 @@ vp exec cf d1 migrations apply 2dd6414c-6f52-43ee-85f9-65d678913705
 - 既定で本番のデータベースに適用します。手元の dev で使うデータベースに適用するときは `--local` を付けます
 - 適用済みの SQL は `d1_migrations` テーブルに記録されます。wrangler の既定と同じテーブルなので、wrangler で適用した分は流し直されません
 - 本番に適用するには、D1 を編集できる API トークンが要ります。画像用の `blog-images` のトークンは R2 しか触れないので、ここでは使えません
+
+適用を忘れたままマージすると、デプロイが「Check D1 migrations」で止まり、サイトは前の版のまま残ります。上のコマンドで適用してから、GitHub Actions の失敗したジョブを再実行します。この検査のために、CI の `CLOUDFLARE_API_TOKEN` には D1 の読み取り権限（D1: Read）が要ります。適用は手で行うので、編集権限は要りません。
 
 ## 閲覧数、読了、流入元を見る
 
