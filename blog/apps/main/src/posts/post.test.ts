@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { toPostFrontmatter, toPosts } from "./post.ts";
+import { toDraftFrontmatter, toPostFrontmatter, toPosts } from "./post.ts";
 
 describe("toPostFrontmatter", () => {
   test("title と date を取り出す", () => {
@@ -27,6 +27,21 @@ describe("toPostFrontmatter", () => {
   });
 });
 
+describe("toDraftFrontmatter", () => {
+  test("title が空なら、ファイル名の入った仮の題にする", () => {
+    expect(toDraftFrontmatter("sleepy-otter.md", { title: "", date: "2026-12-30" })).toEqual({
+      title: "無題（sleepy-otter）",
+      date: "2026-12-30",
+    });
+  });
+
+  test("title があれば、そのまま使う", () => {
+    expect(
+      toDraftFrontmatter("sleepy-otter.md", { title: "書きかけ", date: "2026-12-30" }).title,
+    ).toBe("書きかけ");
+  });
+});
+
 describe("toPosts", () => {
   const source = (date: string) => ({ title: "Hello", date, excerpt: "" });
 
@@ -44,5 +59,14 @@ describe("toPosts", () => {
     });
 
     expect(posts.map((post) => post.slug)).toEqual(["newest", "middle", "older"]);
+  });
+
+  test("同じ slug の記事が 2 つあれば、あとに渡したほうだけを残す", () => {
+    const posts = toPosts({
+      "posts/hello.md": source("2026-11-01"),
+      "drafts/hello.md": source("2026-11-22"),
+    });
+
+    expect(posts.map((post) => post.date)).toEqual(["2026-11-22"]);
   });
 });

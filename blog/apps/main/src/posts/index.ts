@@ -13,7 +13,9 @@ const bodyLoaders = import.meta.glob<string>("../../../../content/posts/*.md", {
   import: "default",
 });
 
-export const posts: PostMeta[] = toPosts(metaSources);
+const drafts = import.meta.env.DEV ? await import("./drafts.ts") : undefined;
+
+export const posts: PostMeta[] = toPosts({ ...metaSources, ...drafts?.draftMetaSources });
 
 export function findPost(slug: string): PostMeta | undefined {
   return posts.find((post) => post.slug === slug);
@@ -30,7 +32,7 @@ async function waitForDevDelay(): Promise<void> {
 
 const bodyCache = createBodyCache(
   new Map(
-    Object.entries(bodyLoaders).map(([filePath, load]) => [
+    Object.entries({ ...bodyLoaders, ...drafts?.draftBodyLoaders }).map(([filePath, load]) => [
       slugOf(filePath),
       () => waitForDevDelay().then(load),
     ]),

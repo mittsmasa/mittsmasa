@@ -24,12 +24,20 @@ export function toPostFrontmatter(name: string, fields: Record<string, string>):
   return { title, date };
 }
 
+export function toDraftFrontmatter(name: string, fields: Record<string, string>): PostFrontmatter {
+  return toPostFrontmatter(name, { ...fields, title: fields.title || `無題（${slugOf(name)}）` });
+}
+
 export function slugOf(filePath: string): string {
   return filePath.slice(filePath.lastIndexOf("/") + 1).replace(/\.md$/, "");
 }
 
 export function toPosts(sources: Record<string, PostMetaSource>): PostMeta[] {
-  return Object.entries(sources)
-    .map(([filePath, source]) => ({ slug: slugOf(filePath), ...source }))
-    .sort((a, b) => b.date.localeCompare(a.date));
+  const bySlug = new Map(
+    Object.entries(sources).map(([filePath, source]) => {
+      const slug = slugOf(filePath);
+      return [slug, { slug, ...source }];
+    }),
+  );
+  return [...bySlug.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
